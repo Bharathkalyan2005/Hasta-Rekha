@@ -1,0 +1,36 @@
+import type { Metadata } from "next";
+import { Cormorant_Garamond, Inter, Noto_Sans_Telugu } from "next/font/google";
+import "./globals.css";
+import { LanguageProvider } from "@/lib/i18n";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+
+const cormorant = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-cormorant",
+});
+
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+
+const telugu = Noto_Sans_Telugu({ subsets: ["telugu", "latin"], variable: "--font-telugu" });
+
+export const metadata: Metadata = {
+  title: "Hasta Rekha — Your destiny, written in your hands",
+  description:
+    "Book a personal phone astrology consultation. Jathakam & palmistry readings in Telugu and English for just ₹9.",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" className={`${cormorant.variable} ${inter.variable} ${telugu.variable}`}>
+      <body className="min-h-screen bg-ink font-sans text-cream antialiased">
+        <LanguageProvider>
+          <Navbar />
+          {children}
+          <Footer />
+        </LanguageProvider>
+      </body>
+    </html>
+  );
+}
