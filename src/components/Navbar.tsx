@@ -18,13 +18,13 @@ export default function Navbar() {
   ];
 
   return (
-    <header className="sticky top-0 z-50 border-b border-gold/10 bg-ink/85 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-line bg-ivory">
       <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
         <Link href="/" className="flex items-center gap-2">
-          <span className="font-display text-2xl font-semibold tracking-wide text-gold">
+          <span className="font-display text-2xl font-semibold tracking-wide text-rani">
             {t.brand}
           </span>
-          <span className="hidden font-telugu text-sm text-cream/60 sm:inline">హస్త రేఖ</span>
+          <span className="hidden font-telugu text-sm text-body/60 sm:inline">హస్త రేఖ</span>
         </Link>
 
         <div className="hidden items-center gap-6 md:flex">
@@ -32,8 +32,8 @@ export default function Navbar() {
             <Link
               key={l.href}
               href={l.href}
-              className={`text-sm transition-colors hover:text-gold ${
-                pathname === l.href ? "text-gold" : "text-cream/70"
+              className={`text-sm transition-colors hover:text-indigo ${
+                pathname === l.href ? "text-indigo" : "text-body"
               }`}
             >
               {l.label}
@@ -42,11 +42,11 @@ export default function Navbar() {
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="flex overflow-hidden rounded-full border border-gold/30 text-xs">
+          <div className="flex overflow-hidden rounded-full border border-line/30 text-xs">
             <button
               onClick={() => setLang("en")}
               className={`px-3 py-1.5 transition-colors ${
-                lang === "en" ? "bg-gold text-ink" : "text-cream/70 hover:text-gold"
+                lang === "en" ? "bg-indigo text-ivory" : "text-body/70 hover:text-indigo"
               }`}
             >
               EN
@@ -54,7 +54,7 @@ export default function Navbar() {
             <button
               onClick={() => setLang("te")}
               className={`px-3 py-1.5 font-telugu transition-colors ${
-                lang === "te" ? "bg-gold text-ink" : "text-cream/70 hover:text-gold"
+                lang === "te" ? "bg-indigo text-ivory" : "text-body/70 hover:text-indigo"
               }`}
             >
               తెలుగు
@@ -62,7 +62,7 @@ export default function Navbar() {
           </div>
           <Link
             href="/book"
-            className="rounded-full bg-gold px-4 py-2 text-sm font-semibold text-ink transition-transform hover:scale-105"
+            className="rounded-full bg-rani px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-rani-dark"
           >
             {t.nav.book}
           </Link>

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Inter, Noto_Sans_Telugu } from "next/font/google";
+import { Cormorant_Garamond, Inter, Noto_Serif_Telugu } from "next/font/google";
 import "./globals.css";
 import { LanguageProvider } from "@/lib/i18n";
 import Navbar from "@/components/Navbar";
@@ -13,7 +13,7 @@ const cormorant = Cormorant_Garamond({
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
-const telugu = Noto_Sans_Telugu({ subsets: ["telugu", "latin"], variable: "--font-telugu" });
+const telugu = Noto_Serif_Telugu({ subsets: ["telugu", "latin"], variable: "--font-telugu" });
 
 export const metadata: Metadata = {
   title: "Hasta Rekha — Your destiny, written in your hands",
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${cormorant.variable} ${inter.variable} ${telugu.variable}`}>
-      <body className="min-h-screen bg-ink font-sans text-cream antialiased">
+      <body className="min-h-screen bg-ivory font-sans text-body antialiased">
         <LanguageProvider>
           <Navbar />
           {children}

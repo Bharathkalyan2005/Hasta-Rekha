@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { useState } from "react";
-import PalmSVG from "@/components/PalmSVG";
+import HeroVisual from "@/components/HeroVisual";
 import { useI18n } from "@/lib/i18n";
 
 function Stars() {
@@ -18,7 +18,7 @@ function Stars() {
       {stars.map((s, i) => (
         <span
           key={i}
-          className="star absolute rounded-full bg-cream"
+          className="star absolute rounded-full bg-saffron"
           style={{
             left: s.left,
             top: s.top,
@@ -36,26 +36,38 @@ function ZodiacWheel() {
   return (
     <svg
       viewBox="0 0 600 600"
-      className="pointer-events-none absolute left-1/2 top-1/2 h-[130%] w-[130%] -translate-x-1/2 -translate-y-1/2 opacity-[0.07]"
+      className="pointer-events-none absolute left-1/2 top-1/2 h-[130%] w-[130%] -translate-x-1/2 -translate-y-1/2 opacity-[0.14]"
       aria-hidden
     >
-      <circle cx="300" cy="300" r="290" fill="none" stroke="#D4A94F" strokeWidth="1" />
-      <circle cx="300" cy="300" r="250" fill="none" stroke="#D4A94F" strokeWidth="0.6" strokeDasharray="4 8" />
+      <circle cx="300" cy="300" r="290" fill="none" stroke="#F29A1F" strokeWidth="1" />
+      <circle cx="300" cy="300" r="250" fill="none" stroke="#F29A1F" strokeWidth="0.6" strokeDasharray="4 8" />
       {Array.from({ length: 12 }, (_, i) => {
         const a = (i * 30 * Math.PI) / 180;
         const x1 = 300 + 250 * Math.cos(a);
         const y1 = 300 + 250 * Math.sin(a);
         const x2 = 300 + 290 * Math.cos(a);
         const y2 = 300 + 290 * Math.sin(a);
-        return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#D4A94F" strokeWidth="1" />;
+        return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#F29A1F" strokeWidth="1" />;
       })}
       {Array.from({ length: 12 }, (_, i) => {
         const a = ((i * 30 + 15) * Math.PI) / 180;
         const x = 300 + 270 * Math.cos(a);
         const y = 300 + 270 * Math.sin(a);
-        return <circle key={i} cx={x} cy={y} r="4" fill="#D4A94F" />;
+        return <circle key={i} cx={x} cy={y} r="4" fill="#F29A1F" />;
       })}
     </svg>
+  );
+}
+
+function Ornament() {
+  return (
+    <div className="flex items-center justify-center gap-3 py-2" aria-hidden>
+      <span className="h-px w-24 bg-saffron/60" />
+      <svg viewBox="0 0 12 12" className="h-3 w-3 text-saffron-text">
+        <path d="M6 0 L12 6 L6 12 L0 6 Z" fill="currentColor" />
+      </svg>
+      <span className="h-px w-24 bg-saffron/60" />
+    </div>
   );
 }
 
@@ -66,7 +78,7 @@ export default function LandingPage() {
   return (
     <main className="relative">
       {/* HERO */}
-      <section className="relative overflow-hidden">
+      <section className="relative overflow-hidden bg-ivory">
         <Stars />
         <ZodiacWheel />
         <div className="relative mx-auto grid max-w-6xl gap-8 px-4 pb-20 pt-16 md:grid-cols-2 md:items-center md:pt-24">
@@ -75,23 +87,23 @@ export default function LandingPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7 }}
           >
-            <p className="mb-3 text-sm uppercase tracking-[0.3em] text-gold/80">
+            <p className="mb-3 text-sm uppercase tracking-[0.3em] text-saffron-text">
               {lang === "te" ? t.taglineTe : t.tagline}
             </p>
-            <h1 className="font-display text-5xl font-semibold leading-tight text-cream md:text-6xl">
+            <h1 className="font-display text-5xl font-semibold leading-tight text-indigo md:text-6xl">
               {t.hero.title}
             </h1>
-            <p className="mt-5 max-w-lg text-cream/70">{t.hero.subtitle}</p>
+            <p className="mt-5 max-w-lg text-body">{t.hero.subtitle}</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
               <Link
                 href="/book"
-                className="rounded-full bg-gold px-8 py-3.5 text-center font-semibold text-ink transition-transform hover:scale-105"
+                className="rounded-full bg-rani px-6 py-3 text-center font-semibold text-white transition-colors hover:bg-rani-dark"
               >
                 {t.hero.cta}
               </Link>
-              <span className="text-sm text-gold">{t.hero.price}</span>
+              <span className="text-sm text-saffron-text">{t.hero.price}</span>
             </div>
-            <p className="mt-4 text-xs text-cream/50">{t.hero.trust}</p>
+            <p className="mt-4 text-xs text-body/60">{t.hero.trust}</p>
           </motion.div>
 
           <motion.div
@@ -100,28 +112,30 @@ export default function LandingPage() {
             transition={{ duration: 1, delay: 0.3 }}
             className="float-slow mx-auto w-full max-w-md"
           >
-            <PalmSVG className="w-full drop-shadow-[0_0_40px_rgba(212,169,79,0.25)]" />
+            <HeroVisual />
           </motion.div>
         </div>
       </section>
 
       {/* ABOUT */}
-      <section id="about" className="border-t border-gold/10 bg-ink2/60">
+      <Ornament />
+      <section id="about" className="scroll-mt-24 bg-sand">
         <div className="mx-auto max-w-6xl px-4 py-20">
           <motion.h2
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
-            className="font-display text-4xl text-gold"
+            className="font-display text-4xl text-indigo"
           >
             {t.about.title}
           </motion.h2>
-          <p className="mt-5 max-w-3xl leading-relaxed text-cream/75">{t.about.body}</p>
+          <span className="mt-3 block h-0.5 w-14 bg-saffron" aria-hidden />
+          <p className="mt-5 max-w-3xl leading-relaxed text-body/75">{t.about.body}</p>
           <div className="mt-8 flex flex-wrap gap-3">
             {t.about.points.map((p) => (
               <span
                 key={p}
-                className="rounded-full border border-gold/30 px-4 py-1.5 text-sm text-cream/80"
+                className="rounded-full border border-line/30 px-4 py-1.5 text-sm text-body/80"
               >
                 {p}
               </span>
@@ -131,8 +145,11 @@ export default function LandingPage() {
       </section>
 
       {/* SERVICES */}
-      <section id="services" className="mx-auto max-w-6xl px-4 py-20">
-        <h2 className="font-display text-4xl text-gold">{t.services.title}</h2>
+      <Ornament />
+      <section id="services" className="scroll-mt-24 bg-ivory">
+        <div className="mx-auto max-w-6xl px-4 py-20">
+        <h2 className="font-display text-4xl text-indigo">{t.services.title}</h2>
+        <span className="mt-3 block h-0.5 w-14 bg-saffron" aria-hidden />
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {t.services.items.map((s, i) => (
             <motion.div
@@ -141,26 +158,31 @@ export default function LandingPage() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.1 }}
-              className="rounded-2xl border border-gold/15 bg-ink2/50 p-6 transition-colors hover:border-gold/40"
+              className="rounded-2xl border border-line bg-card p-6 transition-colors hover:border-rani/50"
             >
-              <div className="mb-3 h-1 w-10 rounded bg-gold" />
-              <h3 className="font-display text-xl text-cream">{s.name}</h3>
-              <p className="mt-2 text-sm text-cream/60">{s.desc}</p>
+              <div className="mb-3 h-1 w-10 rounded bg-rani" />
+              <h3 className="font-display text-xl text-indigo">{s.name}</h3>
+              <p className="mt-2 text-sm text-body/60">{s.desc}</p>
             </motion.div>
           ))}
+        </div>
         </div>
       </section>
 
       {/* HOW IT WORKS */}
-      <section id="how" className="border-y border-gold/10 bg-ink2/60">
+      <Ornament />
+      <section id="how" className="scroll-mt-24 bg-sand">
         <div className="mx-auto max-w-6xl px-4 py-20">
-          <h2 className="font-display text-4xl text-gold">{t.how.title}</h2>
+          <h2 className="font-display text-4xl text-indigo">{t.how.title}</h2>
+          <span className="mt-3 block h-0.5 w-14 bg-saffron" aria-hidden />
           <div className="mt-10 grid gap-8 md:grid-cols-3">
             {t.how.steps.map((s, i) => (
               <div key={s.title} className="relative">
-                <span className="font-display text-6xl text-gold/25">{i + 1}</span>
-                <h3 className="mt-2 font-display text-xl text-cream">{s.title}</h3>
-                <p className="mt-2 text-sm text-cream/60">{s.desc}</p>
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-rani text-sm font-semibold text-white">
+                  {i + 1}
+                </span>
+                <h3 className="mt-3 font-display text-xl text-indigo">{s.title}</h3>
+                <p className="mt-2 text-sm text-body/60">{s.desc}</p>
               </div>
             ))}
           </div>
@@ -168,39 +190,45 @@ export default function LandingPage() {
       </section>
 
       {/* TESTIMONIALS */}
-      <section id="testimonials" className="mx-auto max-w-6xl px-4 py-20">
-        <h2 className="font-display text-4xl text-gold">{t.testimonials.title}</h2>
+      <Ornament />
+      <section id="testimonials" className="scroll-mt-24 bg-ivory">
+        <div className="mx-auto max-w-6xl px-4 py-20">
+        <h2 className="font-display text-4xl text-indigo">{t.testimonials.title}</h2>
+        <span className="mt-3 block h-0.5 w-14 bg-saffron" aria-hidden />
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           {t.testimonials.items.map((item) => (
             <figure
               key={item.name}
-              className="rounded-2xl border border-gold/15 bg-ink2/50 p-6"
+              className="rounded-2xl border border-line border-l-4 border-l-rani bg-card p-6"
             >
-              <blockquote className="text-sm leading-relaxed text-cream/75">
+              <blockquote className="text-sm leading-relaxed text-body/75">
                 “{item.text}”
               </blockquote>
-              <figcaption className="mt-4 text-sm font-semibold text-gold">— {item.name}</figcaption>
+              <figcaption className="mt-4 text-sm font-semibold text-indigo">— {item.name}</figcaption>
             </figure>
           ))}
+        </div>
         </div>
       </section>
 
       {/* FAQ */}
-      <section id="faq" className="border-t border-gold/10 bg-ink2/60">
+      <Ornament />
+      <section id="faq" className="scroll-mt-24 bg-sand">
         <div className="mx-auto max-w-3xl px-4 py-20">
-          <h2 className="font-display text-4xl text-gold">{t.faq.title}</h2>
-          <div className="mt-8 divide-y divide-gold/10">
+          <h2 className="font-display text-4xl text-indigo">{t.faq.title}</h2>
+          <span className="mt-3 block h-0.5 w-14 bg-saffron" aria-hidden />
+          <div className="mt-8 space-y-3">
             {t.faq.items.map((f, i) => (
-              <div key={i}>
+              <div key={i} className="rounded-xl border border-line bg-card/70 px-4">
                 <button
                   onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                  className="flex w-full items-center justify-between py-4 text-left font-medium text-cream"
+                  className="flex w-full items-center justify-between py-4 text-left font-medium text-indigo"
                 >
                   {f.q}
-                  <span className="ml-4 text-gold">{openFaq === i ? "−" : "+"}</span>
+                  <span className="ml-4 text-rani">{openFaq === i ? "−" : "+"}</span>
                 </button>
                 {openFaq === i && (
-                  <p className="pb-4 text-sm leading-relaxed text-cream/65">{f.a}</p>
+                  <p className="pb-4 text-sm leading-relaxed text-body/65">{f.a}</p>
                 )}
               </div>
             ))}
@@ -209,22 +237,26 @@ export default function LandingPage() {
       </section>
 
       {/* CTA band */}
-      <section className="mx-auto max-w-6xl px-4 py-20 text-center">
-        <h2 className="font-display text-4xl text-cream">{t.hero.cta}</h2>
-        <p className="mt-3 text-gold">{t.hero.price}</p>
+      <Ornament />
+      <section className="bg-ivory">
+        <div className="mx-auto max-w-6xl px-4 py-20 text-center">
+        <h2 className="font-display text-4xl text-indigo">{t.hero.cta}</h2>
+        <span className="mx-auto mt-3 block h-0.5 w-14 bg-saffron" aria-hidden />
+        <p className="mt-3 text-saffron-text">{t.hero.price}</p>
         <Link
           href="/book"
-          className="mt-8 inline-block rounded-full bg-gold px-10 py-4 font-semibold text-ink transition-transform hover:scale-105"
+          className="mt-8 inline-block rounded-full bg-rani px-6 py-3 font-semibold text-white transition-colors hover:bg-rani-dark"
         >
           {t.hero.cta}
         </Link>
+        </div>
       </section>
 
       {/* sticky mobile CTA */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-gold/20 bg-ink/90 p-3 backdrop-blur-md md:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line/20 bg-ivory/90 p-3 backdrop-blur-md md:hidden">
         <Link
           href="/book"
-          className="block rounded-full bg-gold py-3 text-center font-semibold text-ink"
+          className="block rounded-full bg-rani py-3 text-center font-semibold text-white transition-colors hover:bg-rani-dark"
         >
           {t.hero.cta} · ₹9
         </Link>

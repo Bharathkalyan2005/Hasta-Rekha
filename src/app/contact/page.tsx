@@ -10,7 +10,7 @@ export default function ContactPage() {
       </p>
       <h2>Email</h2>
       <p>
-        <a href="mailto:hello@hastareakha.in" className="text-gold underline decoration-gold/40">
+        <a href="mailto:hello@hastareakha.in" className="text-indigo underline decoration-indigo/40">
           hello@hastarekha.in
         </a>
       </p>

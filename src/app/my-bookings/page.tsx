@@ -6,12 +6,12 @@ import { useI18n } from "@/lib/i18n";
 import { Booking, formatSlotDate, formatTime, istDateStr, istNow } from "@/lib/bookings";
 
 const STATUS_COLOR: Record<string, string> = {
-  pending: "text-violet",
-  confirmed: "text-gold",
-  completed: "text-emerald-400",
-  missed: "text-red-400",
-  cancelled: "text-cream/50",
-  expired: "text-cream/40",
+  pending: "text-indigo",
+  confirmed: "text-indigo",
+  completed: "text-emerald-700",
+  missed: "text-red-700",
+  cancelled: "text-body/50",
+  expired: "text-body/40",
 };
 
 function getDemoUserId(): string {
@@ -50,19 +50,19 @@ export default function MyBookingsPage() {
     .sort((a, b) => (b.slotDate + b.slotTime).localeCompare(a.slotDate + a.slotTime));
 
   const card = (b: Booking) => (
-    <div key={b.id} className="rounded-2xl border border-gold/15 bg-ink2/60 p-5">
+    <div key={b.id} className="rounded-2xl border border-line/15 bg-card/60 p-5">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="font-display text-xl text-gold">
+          <p className="font-display text-xl text-indigo">
             {formatSlotDate(b.slotDate, lang)} · {formatTime(b.slotTime)}
           </p>
-          <p className="mt-1 text-sm text-cream/60">
+          <p className="mt-1 text-sm text-body/60">
             {b.customerName} · {b.phone}
           </p>
-          <p className="mt-1 text-xs text-cream/40">
+          <p className="mt-1 text-xs text-body/40">
             {b.birthDate} {b.birthTime !== "Unknown" ? `· ${b.birthTime}` : ""} · {b.birthPlace}
           </p>
-          {b.question && <p className="mt-2 text-sm italic text-cream/50">“{b.question}”</p>}
+          {b.question && <p className="mt-2 text-sm italic text-body/50">“{b.question}”</p>}
         </div>
         <span className={`text-sm font-semibold ${STATUS_COLOR[b.status]}`}>
           {t.myBookings.status[b.status]}
@@ -71,7 +71,7 @@ export default function MyBookingsPage() {
       {b.status === "confirmed" && (
         <Link
           href={`/booking/${b.id}`}
-          className="mt-4 inline-block rounded-full border border-gold/40 px-4 py-1.5 text-sm text-gold"
+          className="mt-4 inline-block rounded-full border border-line/40 px-4 py-1.5 text-sm text-indigo"
         >
           View confirmation
         </Link>
@@ -81,26 +81,26 @@ export default function MyBookingsPage() {
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-12 pb-28 md:pb-12">
-      <h1 className="font-display text-4xl text-gold">{t.myBookings.title}</h1>
+      <h1 className="font-display text-4xl text-indigo">{t.myBookings.title}</h1>
 
       {!loaded ? (
-        <p className="mt-10 text-cream/50">Loading…</p>
+        <p className="mt-10 text-body/50">Loading…</p>
       ) : bookings.length === 0 ? (
-        <div className="mt-10 rounded-2xl border border-gold/15 bg-ink2/60 p-10 text-center">
-          <p className="text-cream/60">{t.myBookings.empty}</p>
-          <Link href="/book" className="mt-6 inline-block rounded-full bg-gold px-6 py-3 font-semibold text-ink">
+        <div className="mt-10 rounded-2xl border border-line/15 bg-card/60 p-10 text-center">
+          <p className="text-body/60">{t.myBookings.empty}</p>
+          <Link href="/book" className="mt-6 inline-block rounded-full bg-rani px-6 py-3 font-semibold text-white transition-colors hover:bg-rani-dark">
             {t.nav.book}
           </Link>
         </div>
       ) : (
         <>
-          <h2 className="mt-10 font-display text-2xl text-cream">{t.myBookings.upcoming}</h2>
+          <h2 className="mt-10 font-display text-2xl text-body">{t.myBookings.upcoming}</h2>
           <div className="mt-4 space-y-4">
-            {upcoming.length ? upcoming.map(card) : <p className="text-sm text-cream/40">—</p>}
+            {upcoming.length ? upcoming.map(card) : <p className="text-sm text-body/40">—</p>}
           </div>
-          <h2 className="mt-10 font-display text-2xl text-cream">{t.myBookings.past}</h2>
+          <h2 className="mt-10 font-display text-2xl text-body">{t.myBookings.past}</h2>
           <div className="mt-4 space-y-4">
-            {past.length ? past.map(card) : <p className="text-sm text-cream/40">—</p>}
+            {past.length ? past.map(card) : <p className="text-sm text-body/40">—</p>}
           </div>
         </>
       )}
