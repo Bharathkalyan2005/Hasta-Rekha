@@ -3,15 +3,22 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { bookings } from "@/db/schema";
 import { expireStalePending, rowToBooking } from "@/lib/server";
+import { isAdmin, requireAdmin, requireUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
-// GET /api/bookings/[id]
+// GET /api/bookings/[id] — owner or admin only
 export async function GET(_req: NextRequest, { params }: { params: { id: string } }) {
   try {
+    const userId = await requireUser();
+    if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
     await expireStalePending();
     const [row] = await db.select().from(bookings).where(eq(bookings.id, params.id));
     if (!row) return NextResponse.json({ error: "Not found" }, { status: 404 });
+    if (row.userId !== userId && !(await isAdmin(userId))) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
     return NextResponse.json({ booking: rowToBooking(row) });
   } catch (e) {
     console.error("booking GET error", e);
@@ -22,6 +29,9 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
 // PATCH /api/bookings/[id] — admin status updates (completed / missed / cancelled)
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
   try {
+    const adminId = await requireAdmin();
+    if (!adminId) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+
     const { status } = await req.json();
     const allowed = ["completed", "missed", "cancelled"] as const;
     if (!allowed.includes(status)) {

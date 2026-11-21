@@ -1,73 +1,9 @@
-"use client";
+import { isAdmin } from "@/lib/auth";
+import NavbarClient from "./NavbarClient";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useI18n } from "@/lib/i18n";
-
-export default function Navbar() {
-  const { t, lang, setLang } = useI18n();
-  const pathname = usePathname();
-
-  const links = [
-    { href: "/#about", label: t.nav.about },
-    { href: "/#services", label: t.nav.services },
-    { href: "/#how", label: t.nav.how },
-    { href: "/#faq", label: t.nav.faq },
-    { href: "/my-bookings", label: t.nav.myBookings },
-    { href: "/admin", label: t.nav.admin },
-  ];
-
-  return (
-    <header className="sticky top-0 z-50 border-b border-line bg-ivory">
-      <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-        <Link href="/" className="flex items-center gap-2">
-          <span className="font-display text-2xl font-semibold tracking-wide text-rani">
-            {t.brand}
-          </span>
-          <span className="hidden font-telugu text-sm text-body/60 sm:inline">హస్త రేఖ</span>
-        </Link>
-
-        <div className="hidden items-center gap-6 md:flex">
-          {links.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              className={`text-sm transition-colors hover:text-indigo ${
-                pathname === l.href ? "text-indigo" : "text-body"
-              }`}
-            >
-              {l.label}
-            </Link>
-          ))}
-        </div>
-
-        <div className="flex items-center gap-3">
-          <div className="flex overflow-hidden rounded-full border border-line/30 text-xs">
-            <button
-              onClick={() => setLang("en")}
-              className={`px-3 py-1.5 transition-colors ${
-                lang === "en" ? "bg-indigo text-ivory" : "text-body/70 hover:text-indigo"
-              }`}
-            >
-              EN
-            </button>
-            <button
-              onClick={() => setLang("te")}
-              className={`px-3 py-1.5 font-telugu transition-colors ${
-                lang === "te" ? "bg-indigo text-ivory" : "text-body/70 hover:text-indigo"
-              }`}
-            >
-              తెలుగు
-            </button>
-          </div>
-          <Link
-            href="/book"
-            className="rounded-full bg-rani px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-rani-dark"
-          >
-            {t.nav.book}
-          </Link>
-        </div>
-      </nav>
-    </header>
-  );
+// Server component: resolves admin status once per request and passes it
+// to the client navbar. ADMIN_EMAILS never reaches the client bundle.
+export default async function Navbar() {
+  const admin = await isAdmin();
+  return <NavbarClient isAdmin={admin} />;
 }

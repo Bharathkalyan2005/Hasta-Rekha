@@ -3,6 +3,7 @@ import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { blockedSlots } from "@/db/schema";
 import { rowToBlocked } from "@/lib/server";
+import { requireAdmin } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +20,9 @@ export async function GET() {
 // POST /api/blocked { slotDate, slotTime, reason? }
 export async function POST(req: NextRequest) {
   try {
+    const adminId = await requireAdmin();
+    if (!adminId) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+
     const { slotDate, slotTime, reason } = await req.json();
     if (!/^\d{4}-\d{2}-\d{2}$/.test(slotDate ?? ""))
       return NextResponse.json({ error: "Invalid date" }, { status: 400 });
@@ -40,6 +44,9 @@ export async function POST(req: NextRequest) {
 // DELETE /api/blocked?slotDate=YYYY-MM-DD&slotTime=HH:mm|all
 export async function DELETE(req: NextRequest) {
   try {
+    const adminId = await requireAdmin();
+    if (!adminId) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+
     const slotDate = req.nextUrl.searchParams.get("slotDate");
     const slotTime = req.nextUrl.searchParams.get("slotTime");
     if (!slotDate || !slotTime)

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { Booking, formatSlotDate, formatTime, istDateStr, istNow } from "@/lib/bookings";
+import { buildOwnerWhatsAppLink } from "@/lib/whatsapp";
 
 const STATUS_COLOR: Record<string, string> = {
   pending: "text-indigo",
@@ -14,18 +15,13 @@ const STATUS_COLOR: Record<string, string> = {
   expired: "text-body/40",
 };
 
-function getDemoUserId(): string {
-  if (typeof window === "undefined") return "demo-user";
-  return localStorage.getItem("hr-uid") ?? "demo-user";
-}
-
 export default function MyBookingsPage() {
   const { t, lang } = useI18n();
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    fetch(`/api/bookings?userId=${getDemoUserId()}`, { cache: "no-store" })
+    fetch("/api/bookings", { cache: "no-store" })
       .then((r) => r.json())
       .then((d) => setBookings(d.bookings ?? []))
       .catch(() => setBookings([]))
@@ -56,6 +52,7 @@ export default function MyBookingsPage() {
           <p className="font-display text-xl text-indigo">
             {formatSlotDate(b.slotDate, lang)} · {formatTime(b.slotTime)}
           </p>
+          <p className="mt-0.5 font-mono text-xs font-semibold tracking-wide text-rani">{b.publicId}</p>
           <p className="mt-1 text-sm text-body/60">
             {b.customerName} · {b.phone}
           </p>
@@ -69,12 +66,27 @@ export default function MyBookingsPage() {
         </span>
       </div>
       {b.status === "confirmed" && (
-        <Link
-          href={`/booking/${b.id}`}
-          className="mt-4 inline-block rounded-full border border-line/40 px-4 py-1.5 text-sm text-indigo"
-        >
-          View confirmation
-        </Link>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <Link
+            href={`/booking/${b.id}`}
+            className="inline-block rounded-full border border-line/40 px-4 py-1.5 text-sm text-indigo"
+          >
+            View confirmation
+          </Link>
+          {(() => {
+            const wa = buildOwnerWhatsAppLink(b);
+            return wa ? (
+              <a
+                href={wa}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block rounded-full bg-rani px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-rani-dark"
+              >
+                {t.myBookings.sendWhatsApp}
+              </a>
+            ) : null;
+          })()}
+        </div>
       )}
     </div>
   );

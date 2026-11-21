@@ -71,12 +71,39 @@ await sql`
 `;
 
 await sql`
+  CREATE TABLE IF NOT EXISTS users (
+    clerk_id TEXT PRIMARY KEY,
+    name TEXT NOT NULL DEFAULT '',
+    email TEXT NOT NULL DEFAULT '',
+    phone TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  )
+`;
+
+await sql`
   CREATE TABLE IF NOT EXISTS webhook_events (
     id TEXT PRIMARY KEY,
     provider_event_id TEXT NOT NULL UNIQUE,
     type TEXT NOT NULL,
     processed_at TIMESTAMPTZ NOT NULL DEFAULT now()
   )
+`;
+
+// --- owner notifications migration (idempotent) ---
+await sql`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS public_id TEXT`;
+await sql`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS owner_notified_at TIMESTAMPTZ`;
+await sql`
+  DO $$ BEGIN
+    ALTER TABLE bookings ALTER COLUMN public_id SET NOT NULL;
+  EXCEPTION WHEN others THEN NULL;
+  END $$;
+`;
+await sql`CREATE UNIQUE INDEX IF NOT EXISTS bookings_public_id_idx ON bookings (public_id)`;
+// Backfill public_id for any rows created before the column existed.
+await sql`
+  UPDATE bookings
+  SET public_id = 'HR-' || upper(substr(md5(id || clock_timestamp()::text), 1, 6))
+  WHERE public_id IS NULL
 `;
 
 console.log("Database tables ready.");

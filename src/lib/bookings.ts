@@ -14,6 +14,7 @@ export type SlotStatus = "available" | "held" | "booked" | "blocked" | "past";
 
 export interface Booking {
   id: string;
+  publicId: string; // e.g. HR-7K3M9Q
   userId: string;
   slotDate: string; // YYYY-MM-DD in IST
   slotTime: string; // HH:mm in IST
@@ -28,6 +29,7 @@ export interface Booking {
   razorpayOrderId: string | null;
   razorpayPaymentId: string | null;
   expiresAt: string | null; // ISO
+  ownerNotifiedAt: string | null; // ISO
   createdAt: string; // ISO
 }
 
@@ -127,6 +129,18 @@ export function computeSlotStatus(
   return "available";
 }
 
+// Short human-friendly public ID: HR- + 6 chars from A-Z and 2-9 (no O/0/I/1).
+const PUBLIC_ID_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+export function makePublicId(): string {
+  let out = "";
+  const bytes = new Uint8Array(6);
+  crypto.getRandomValues(bytes);
+  for (let i = 0; i < bytes.length; i++) {
+    out += PUBLIC_ID_ALPHABET[bytes[i] % PUBLIC_ID_ALPHABET.length];
+  }
+  return `HR-${out}`;
+}
+
 // ---------- formatting ----------
 
 export function formatSlotDate(dateStr: string, lang: "en" | "te"): string {
@@ -144,6 +158,16 @@ export function formatTime(t: string): string {
   const ampm = h >= 12 ? "PM" : "AM";
   const hh = h % 12 === 0 ? 12 : h % 12;
   return `${hh}:${String(m).padStart(2, "0")} ${ampm}`;
+}
+
+// "21 Nov 2026" — used in WhatsApp/email notifications.
+export function formatLongDate(dateStr: string): string {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
 }
 
 export function next14Days(): { date: string; label: string; weekday: string }[] {

@@ -22,6 +22,7 @@ export const bookings = pgTable(
   "bookings",
   {
     id: text("id").primaryKey(),
+    publicId: text("public_id").notNull().unique(),
     userId: text("user_id").notNull().default("demo-user"),
     slotDate: date("slot_date").notNull(),
     slotTime: text("slot_time").notNull(),
@@ -36,6 +37,7 @@ export const bookings = pgTable(
     razorpayOrderId: text("razorpay_order_id"),
     razorpayPaymentId: text("razorpay_payment_id"),
     expiresAt: timestamp("expires_at", { withTimezone: true }),
+    ownerNotifiedAt: timestamp("owner_notified_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => ({
@@ -45,6 +47,14 @@ export const bookings = pgTable(
       .where(sql`status IN ('pending','confirmed')`),
   })
 );
+
+export const users = pgTable("users", {
+  clerkId: text("clerk_id").primaryKey(),
+  name: text("name").notNull().default(""),
+  email: text("email").notNull().default(""),
+  phone: text("phone"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
 
 export const blockedSlots = pgTable("blocked_slots", {
   id: text("id").primaryKey(),

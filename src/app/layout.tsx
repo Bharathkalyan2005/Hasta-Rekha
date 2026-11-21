@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Cormorant_Garamond, Inter, Noto_Serif_Telugu } from "next/font/google";
 import "./globals.css";
 import { LanguageProvider } from "@/lib/i18n";
+import ClerkProviderThemed from "@/components/ClerkProviderThemed";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
@@ -26,9 +27,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${cormorant.variable} ${inter.variable} ${telugu.variable}`}>
       <body className="min-h-screen bg-ivory font-sans text-body antialiased">
         <LanguageProvider>
-          <Navbar />
-          {children}
-          <Footer />
+          <ClerkProviderThemed>
+            <Navbar />
+            {children}
+            <Footer />
+          </ClerkProviderThemed>
         </LanguageProvider>
       </body>
     </html>

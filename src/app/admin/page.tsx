@@ -14,6 +14,7 @@ import {
   next14Days,
   slotTimes,
 } from "@/lib/bookings";
+import { buildCustomerWhatsAppLink } from "@/lib/whatsapp";
 
 const STATUS_COLOR: Record<string, string> = {
   pending: "text-indigo",
@@ -31,6 +32,7 @@ export default function AdminPage() {
   const [blocked, setBlocked] = useState<BlockedSlot[]>([]);
   const [selectedDate, setSelectedDate] = useState<string>("");
   const [blockReason, setBlockReason] = useState("");
+  const [query, setQuery] = useState("");
   const [loaded, setLoaded] = useState(false);
 
   const days = useMemo(() => next14Days(), []);
@@ -58,8 +60,16 @@ export default function AdminPage() {
     if (!selectedDate) setSelectedDate(todayStr);
   }, [refresh, selectedDate, todayStr]);
 
+  const q = query.trim().toLowerCase();
   const todayBookings = bookings
     .filter((b) => b.slotDate === todayStr && ["pending", "confirmed", "completed", "missed"].includes(b.status))
+    .filter(
+      (b) =>
+        !q ||
+        b.publicId.toLowerCase().includes(q) ||
+        b.customerName.toLowerCase().includes(q) ||
+        b.phone.includes(q)
+    )
     .sort((a, b) => a.slotTime.localeCompare(b.slotTime));
 
   const earnings = bookings.filter((b) => b.status === "confirmed" || b.status === "completed");
@@ -143,6 +153,12 @@ export default function AdminPage() {
         <p className="mt-10 text-body/50">Loading…</p>
       ) : tab === "today" ? (
         <div className="mt-6 space-y-3">
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search by booking ID, name or phone…"
+            className="w-full max-w-md rounded-xl border border-line/30 bg-card px-4 py-2.5 text-sm text-body placeholder:text-body/30 focus:border-line focus:outline-none"
+          />
           {todayBookings.length === 0 && (
             <p className="rounded-2xl border border-line/15 bg-card/60 p-8 text-center text-body/50">
               {t.admin.noBookings}
@@ -155,9 +171,25 @@ export default function AdminPage() {
                   <p className="font-display text-xl text-indigo">
                     {formatTime(b.slotTime)} · {b.customerName}
                   </p>
-                  <a href={`tel:${b.phone}`} className="mt-1 inline-block text-sm text-body/80 underline decoration-indigo/40">
-                    {b.phone}
-                  </a>
+                  <p className="mt-0.5 font-mono text-xs font-semibold tracking-wide text-rani">{b.publicId}</p>
+                  <div className="mt-1 flex flex-wrap items-center gap-3">
+                    <a href={`tel:${b.phone}`} className="text-sm text-body/80 underline decoration-indigo/40">
+                      {b.phone}
+                    </a>
+                    <a
+                      href={buildCustomerWhatsAppLink(b.phone, b.publicId)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm font-medium text-indigo underline decoration-rani/40 hover:text-rani"
+                    >
+                      {t.admin.chatWhatsApp}
+                    </a>
+                  </div>
+                  {b.status === "confirmed" && !b.ownerNotifiedAt && (
+                    <span className="mt-2 inline-block rounded-full bg-red-700/15 px-3 py-1 text-xs font-semibold text-red-700">
+                      {t.admin.notifyFailed}
+                    </span>
+                  )}
                   <p className="mt-1 text-xs text-body/50">
                     {t.admin.birth}: {b.birthDate} {b.birthTime !== "Unknown" ? `· ${b.birthTime}` : ""} · {b.birthPlace}
                   </p>

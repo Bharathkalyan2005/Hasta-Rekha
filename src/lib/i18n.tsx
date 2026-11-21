@@ -17,6 +17,7 @@ const en = {
     book: "Book now",
     myBookings: "My bookings",
     admin: "Admin",
+    signIn: "Sign in",
   },
   hero: {
     title: "Read the lines of your destiny",
@@ -104,12 +105,17 @@ const en = {
     note: "Please keep your phone reachable. The consultation lasts about 10 minutes.",
     viewBookings: "My bookings",
     bookAnother: "Book another slot",
+    sendWhatsApp: "Send booking details on WhatsApp",
+    whatsappHint: "Tap Send in WhatsApp so the astrologer can recognise your booking.",
+    copyId: "Copy",
+    copied: "Copied!",
   },
   myBookings: {
     title: "My bookings",
     upcoming: "Upcoming",
     past: "Past",
     empty: "No bookings yet.",
+    sendWhatsApp: "Send details on WhatsApp",
     status: {
       pending: "Pending",
       confirmed: "Confirmed",
@@ -135,6 +141,8 @@ const en = {
     blockSlot: "Block slot",
     unblock: "Unblock",
     noBookings: "No bookings for this day.",
+    notifyFailed: "Notification failed — call this customer",
+    chatWhatsApp: "Chat on WhatsApp",
     demoNote: "Demo mode — in production this page is restricted to the astrologer's account.",
   },
   legal: {
@@ -161,6 +169,7 @@ const te: Dict = {
     book: "బుకింగ్ చేయండి",
     myBookings: "నా బుకింగ్‌లు",
     admin: "అడ్మిన్",
+    signIn: "సైన్ ఇన్",
   },
   hero: {
     title: "మీ దినచర్య రేఖలను చదవండి",
@@ -248,12 +257,17 @@ const te: Dict = {
     note: "మీ ఫోన్ అందుబాటులో ఉంచండి. సంప్రదింపు సుమారు 10 నిమిషాలు ఉంటుంది.",
     viewBookings: "నా బుకింగ్‌లు",
     bookAnother: "మరొక స్లాట్ బుకింగ్ చేయండి",
+    sendWhatsApp: "WhatsAppలో బుకింగ్ వివరాలు పంపండి",
+    whatsappHint: "జ్యోతిష్యుడు మీ బుకింగ్‌ను గుర్తించడానికి WhatsAppలో Send నొక్కండి.",
+    copyId: "కాపీ",
+    copied: "కాపీ అయింది!",
   },
   myBookings: {
     title: "నా బుకింగ్‌లు",
     upcoming: "రాబోయేవి",
     past: "గతమైనవి",
     empty: "ఇంకా బుకింగ్‌లు లేవు.",
+    sendWhatsApp: "WhatsAppలో వివరాలు పంపండి",
     status: {
       pending: "పెండింగ్",
       confirmed: "నిర్ధారించబడింది",
@@ -279,6 +293,8 @@ const te: Dict = {
     blockSlot: "స్లాట్ బ్లాక్ చేయండి",
     unblock: "అన్‌బ్లాక్",
     noBookings: "ఈ రోజు బుకింగ్‌లు లేవు.",
+    notifyFailed: "నోటిఫికేషన్ విఫలమైంది — ఈ కస్టమర్‌కు కాల్ చేయండి",
+    chatWhatsApp: "WhatsAppలో చాట్",
     demoNote: "డెమో మోడ్ — ప్రొడక్షన్‌లో ఈ పేజీ జ్యోతిష్యుడి ఖాతాకు మాత్రమే అందుబాటులో ఉంటుంది.",
   },
   legal: {

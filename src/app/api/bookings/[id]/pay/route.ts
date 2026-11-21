@@ -3,6 +3,8 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { bookings } from "@/db/schema";
 import { expireStalePending, rowToBooking } from "@/lib/server";
+import { notifyOwner } from "@/lib/notify";
+import { isAdmin, requireUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -11,11 +13,19 @@ export const dynamic = "force-dynamic";
 // In production this is replaced by Razorpay order creation + webhook verification.
 export async function POST(_req: NextRequest, { params }: { params: { id: string } }) {
   try {
+    const userId = await requireUser();
+    if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
     await expireStalePending();
     const [row] = await db.select().from(bookings).where(eq(bookings.id, params.id));
     if (!row) return NextResponse.json({ error: "Not found" }, { status: 404 });
+    if (row.userId !== userId && !(await isAdmin(userId))) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
 
     if (row.status === "confirmed") {
+      // Safe to call again — notifyOwner claims atomically, so no double-send.
+      await notifyOwner(rowToBooking(row));
       return NextResponse.json({ booking: rowToBooking(row) });
     }
     if (row.status !== "pending") {
@@ -34,6 +44,10 @@ export async function POST(_req: NextRequest, { params }: { params: { id: string
       })
       .where(eq(bookings.id, params.id))
       .returning();
+
+    // Email the astrologer once (atomic claim inside notifyOwner).
+    // Never throws — a notification failure must not fail the payment.
+    await notifyOwner(rowToBooking(updated));
 
     return NextResponse.json({ booking: rowToBooking(updated) });
   } catch (e) {

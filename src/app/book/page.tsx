@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useUser } from "@clerk/nextjs";
 import { motion, AnimatePresence } from "framer-motion";
 import { useI18n } from "@/lib/i18n";
 import {
@@ -23,19 +24,11 @@ const SLOT_STYLE: Record<SlotStatus, string> = {
   past: "border-line/5 bg-transparent text-body/25 cursor-not-allowed",
 };
 
-function getDemoUserId(): string {
-  if (typeof window === "undefined") return "demo-user";
-  let uid = localStorage.getItem("hr-uid");
-  if (!uid) {
-    uid = `demo-${Math.random().toString(36).slice(2, 10)}`;
-    localStorage.setItem("hr-uid", uid);
-  }
-  return uid;
-}
-
-export default function BookPage() {
+function BookPageInner() {
   const { t, lang } = useI18n();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const { isSignedIn, isLoaded: authLoaded } = useUser();
 
   const [step, setStep] = useState<Step>(1);
   const [days] = useState(() => next14Days());
@@ -74,6 +67,25 @@ export default function BookPage() {
     return () => clearInterval(iv);
   }, []);
 
+  // Preselect slot when returning from sign-in (?date=YYYY-MM-DD&time=HH:mm)
+  useEffect(() => {
+    const d = searchParams.get("date");
+    const tm = searchParams.get("time");
+    if (d && days.some((x) => x.date === d)) {
+      setSelectedDate(d);
+      if (tm && slotTimes().includes(tm)) setSelectedTime(tm);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
+
+  const goSignIn = () => {
+    const params = new URLSearchParams();
+    if (selectedDate) params.set("date", selectedDate);
+    if (selectedTime) params.set("time", selectedTime);
+    const back = `/book${params.size ? `?${params.toString()}` : ""}`;
+    window.location.href = `/sign-in?redirect_url=${encodeURIComponent(back)}`;
+  };
+
   const times = useMemo(() => slotTimes(), []);
 
   const statusOf = (date: string, time: string): SlotStatus =>
@@ -88,6 +100,10 @@ export default function BookPage() {
 
   const handlePay = async () => {
     if (!selectedDate || !selectedTime) return;
+    if (authLoaded && !isSignedIn) {
+      goSignIn();
+      return;
+    }
     setError("");
     setPaying(true);
     try {
@@ -104,7 +120,6 @@ export default function BookPage() {
           birthTime: form.tobUnknown ? "Unknown" : form.tob,
           birthPlace: form.pob.trim(),
           question: form.question.trim().slice(0, 300),
-          userId: getDemoUserId(),
         }),
       });
       const data = await res.json();
@@ -212,7 +227,13 @@ export default function BookPage() {
 
             <button
               disabled={!selectedTime}
-              onClick={() => setStep(2)}
+              onClick={() => {
+                if (authLoaded && !isSignedIn) {
+                  goSignIn();
+                  return;
+                }
+                setStep(2);
+              }}
               className="mt-8 w-full rounded-full bg-rani py-3.5 font-semibold text-white transition-colors hover:bg-rani-dark disabled:opacity-40"
             >
               {t.book.continue}
@@ -326,5 +347,13 @@ export default function BookPage() {
         )}
       </AnimatePresence>
     </main>
+  );
+}
+
+export default function BookPage() {
+  return (
+    <Suspense fallback={null}>
+      <BookPageInner />
+    </Suspense>
   );
 }

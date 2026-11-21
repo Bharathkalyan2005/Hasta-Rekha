@@ -17,6 +17,7 @@ import {
 export function rowToBooking(r: BookingRow): Booking {
   return {
     id: r.id,
+    publicId: r.publicId,
     userId: r.userId,
     slotDate: r.slotDate,
     slotTime: r.slotTime,
@@ -31,6 +32,7 @@ export function rowToBooking(r: BookingRow): Booking {
     razorpayOrderId: r.razorpayOrderId,
     razorpayPaymentId: r.razorpayPaymentId,
     expiresAt: r.expiresAt ? r.expiresAt.toISOString() : null,
+    ownerNotifiedAt: r.ownerNotifiedAt ? r.ownerNotifiedAt.toISOString() : null,
     createdAt: r.createdAt.toISOString(),
   };
 }
