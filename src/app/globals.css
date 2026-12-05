@@ -3,6 +3,18 @@
 @tailwind utilities;
 
 :root {
+  /* Hasta Rekha palette — Light Sand + Wine Red.
+     Channels only (no #hex) so Tailwind opacity modifiers work. */
+  --sand: 245 235 208; /* #F5EBD0 page background */
+  --sand-deep: 235 221 184; /* #EBDDB8 alternate sections */
+  --card: 251 245 228; /* #FBF5E4 cards */
+  --line: 217 201 160; /* #D9C9A0 card borders */
+  --wine: 127 1 31; /* #7F011F primary */
+  --wine-dark: 94 1 23; /* #5E0117 hover/pressed */
+  --wine-glow: 154 10 43; /* #9A0A2B arch highlight */
+  --ink: 58 27 32; /* #3A1B20 body text */
+  --rose: 232 201 196; /* #E8C9C4 soft fills, selected states, badges */
+  --gold: 184 137 43; /* #B8892B decorative only */
   --font-cormorant: "Cormorant Garamond", serif;
   --font-inter: "Inter", sans-serif;
   --font-telugu: "Noto Serif Telugu", serif;
@@ -13,8 +25,8 @@ html {
 }
 
 body {
-  background-color: #f8f5e1;
-  color: #4a4262;
+  background-color: rgb(var(--sand));
+  color: rgb(var(--ink));
   font-family: var(--font-inter), sans-serif;
 }
 
@@ -85,11 +97,22 @@ body {
   animation: twinkle 4s ease-in-out infinite;
 }
 
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 140s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .palm-line,
   .palm-glow,
   .float-slow,
-  .star {
+  .star,
+  .animate-spin-slow {
     animation: none !important;
     stroke-dashoffset: 0 !important;
     opacity: 1 !important;
@@ -97,6 +120,6 @@ body {
 }
 
 ::selection {
-  background: #c2185b;
-  color: #f8f5e1;
+  background: rgb(var(--wine));
+  color: rgb(var(--sand));
 }

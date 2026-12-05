@@ -17,12 +17,12 @@ import {
 import { buildCustomerWhatsAppLink } from "@/lib/whatsapp";
 
 const STATUS_COLOR: Record<string, string> = {
-  pending: "text-indigo",
-  confirmed: "text-indigo",
+  pending: "text-wine",
+  confirmed: "text-wine",
   completed: "text-emerald-700",
   missed: "text-red-700",
-  cancelled: "text-body/50",
-  expired: "text-body/40",
+  cancelled: "text-ink/65",
+  expired: "text-ink/60",
 };
 
 export default function AdminPage() {
@@ -108,28 +108,28 @@ export default function AdminPage() {
     );
 
   const cellColor: Record<SlotStatus, string> = {
-    available: "bg-emerald-700/15 text-emerald-700 border-emerald-700/30",
-    held: "bg-indigo/20 text-indigo border-indigo/40",
-    booked: "bg-rani/15 text-rani border-rani/40",
-    blocked: "bg-red-700/15 text-red-700 border-red-700/30",
-    past: "bg-saffron/5 text-body/25 border-line/10",
+    available: "bg-card text-ink border-line",
+    held: "bg-rose/70 text-ink border-rose",
+    booked: "bg-wine/15 text-wine border-wine/40",
+    blocked: "bg-sand-deep text-ink/65 border-line",
+    past: "bg-transparent text-ink/65 border-line/20",
   };
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-4xl text-indigo">{t.admin.title}</h1>
-          <p className="mt-1 text-xs text-body/40">{t.admin.demoNote}</p>
+          <h1 className="font-display text-4xl text-wine">{t.admin.title}</h1>
+          <p className="mt-1 text-xs text-ink/60">{t.admin.demoNote}</p>
         </div>
         <div className="flex gap-6 rounded-2xl border border-line/20 bg-card/60 px-6 py-4">
           <div>
-            <p className="text-xs text-body/50">{t.admin.earnings} · {t.admin.today}</p>
-            <p className="font-display text-2xl text-indigo">₹{todayEarnings}</p>
+            <p className="text-xs text-ink/65">{t.admin.earnings} · {t.admin.today}</p>
+            <p className="font-display text-2xl text-wine">₹{todayEarnings}</p>
           </div>
           <div>
-            <p className="text-xs text-body/50">{t.admin.earnings} · 14d</p>
-            <p className="font-display text-2xl text-indigo">₹{windowEarnings}</p>
+            <p className="text-xs text-ink/65">{t.admin.earnings} · 14d</p>
+            <p className="font-display text-2xl text-wine">₹{windowEarnings}</p>
           </div>
         </div>
       </div>
@@ -141,7 +141,7 @@ export default function AdminPage() {
             key={tb}
             onClick={() => setTab(tb)}
             className={`rounded-full px-5 py-2 text-sm ${
-              tab === tb ? "bg-rani font-semibold text-white" : "border border-line/30 text-body/70"
+              tab === tb ? "bg-wine font-semibold text-sand" : "border border-line/30 text-ink/70"
             }`}
           >
             {tb === "today" ? t.admin.today : t.admin.calendar}
@@ -150,17 +150,17 @@ export default function AdminPage() {
       </div>
 
       {!loaded ? (
-        <p className="mt-10 text-body/50">Loading…</p>
+        <p className="mt-10 text-ink/65">Loading…</p>
       ) : tab === "today" ? (
         <div className="mt-6 space-y-3">
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search by booking ID, name or phone…"
-            className="w-full max-w-md rounded-xl border border-line/30 bg-card px-4 py-2.5 text-sm text-body placeholder:text-body/30 focus:border-line focus:outline-none"
+            className="w-full max-w-md rounded-xl border border-line/30 bg-card px-4 py-2.5 text-sm text-ink placeholder:text-ink/65 focus:border-line focus:outline-none"
           />
           {todayBookings.length === 0 && (
-            <p className="rounded-2xl border border-line/15 bg-card/60 p-8 text-center text-body/50">
+            <p className="rounded-2xl border border-line/15 bg-card/60 p-8 text-center text-ink/65">
               {t.admin.noBookings}
             </p>
           )}
@@ -168,19 +168,19 @@ export default function AdminPage() {
             <div key={b.id} className="rounded-2xl border border-line/15 bg-card/60 p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="font-display text-xl text-indigo">
+                  <p className="font-display text-xl text-wine">
                     {formatTime(b.slotTime)} · {b.customerName}
                   </p>
-                  <p className="mt-0.5 font-mono text-xs font-semibold tracking-wide text-rani">{b.publicId}</p>
+                  <p className="mt-0.5 font-mono text-xs font-semibold tracking-wide text-wine">{b.publicId}</p>
                   <div className="mt-1 flex flex-wrap items-center gap-3">
-                    <a href={`tel:${b.phone}`} className="text-sm text-body/80 underline decoration-indigo/40">
+                    <a href={`tel:${b.phone}`} className="text-sm text-ink/80 underline decoration-wine/40">
                       {b.phone}
                     </a>
                     <a
                       href={buildCustomerWhatsAppLink(b.phone, b.publicId)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-sm font-medium text-indigo underline decoration-rani/40 hover:text-rani"
+                      className="text-sm font-medium text-wine underline decoration-wine/40 hover:text-wine"
                     >
                       {t.admin.chatWhatsApp}
                     </a>
@@ -190,10 +190,10 @@ export default function AdminPage() {
                       {t.admin.notifyFailed}
                     </span>
                   )}
-                  <p className="mt-1 text-xs text-body/50">
+                  <p className="mt-1 text-xs text-ink/65">
                     {t.admin.birth}: {b.birthDate} {b.birthTime !== "Unknown" ? `· ${b.birthTime}` : ""} · {b.birthPlace}
                   </p>
-                  {b.question && <p className="mt-1 text-sm text-body/60">Q: {b.question}</p>}
+                  {b.question && <p className="mt-1 text-sm text-ink/60">Q: {b.question}</p>}
                 </div>
                 <div className="flex flex-col items-end gap-2">
                   <span className={`text-sm font-semibold ${STATUS_COLOR[b.status]}`}>
@@ -225,11 +225,11 @@ export default function AdminPage() {
       ) : (
         <div className="mt-6">
           <div className="flex flex-wrap items-center gap-3">
-            <label className="text-sm text-body/70">{t.book.stepSlot}:</label>
+            <label className="text-sm text-ink/70">{t.book.stepSlot}:</label>
             <select
               value={selectedDate}
               onChange={(e) => setSelectedDate(e.target.value)}
-              className="rounded-lg border border-line/30 bg-card px-3 py-2 text-body"
+              className="rounded-lg border border-line/30 bg-card px-3 py-2 text-ink"
             >
               {days.map((d) => (
                 <option key={d.date} value={d.date}>
@@ -241,7 +241,7 @@ export default function AdminPage() {
               value={blockReason}
               onChange={(e) => setBlockReason(e.target.value)}
               placeholder={t.admin.blockSlot}
-              className="rounded-lg border border-line/30 bg-card px-3 py-2 text-sm text-body placeholder:text-body/30"
+              className="rounded-lg border border-line/30 bg-card px-3 py-2 text-sm text-ink placeholder:text-ink/65"
             />
           </div>
 
@@ -249,15 +249,15 @@ export default function AdminPage() {
             <table className="w-full min-w-[720px] border-separate border-spacing-1 text-xs">
               <thead>
                 <tr>
-                  <th className="p-2 text-left text-body/50"></th>
+                  <th className="p-2 text-left text-ink/65"></th>
                   {slotTimes().map((tm) => (
-                    <th key={tm} className="p-1 font-normal text-body/50">{formatTime(tm)}</th>
+                    <th key={tm} className="p-1 font-normal text-ink/65">{formatTime(tm)}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td className="whitespace-nowrap p-2 font-medium text-body/70">
+                  <td className="whitespace-nowrap p-2 font-medium text-ink/70">
                     {formatSlotDate(selectedDate, lang)}
                   </td>
                   {slotTimes().map((tm) => {
@@ -284,7 +284,7 @@ export default function AdminPage() {
               </tbody>
             </table>
           </div>
-          <p className="mt-3 text-xs text-body/40">
+          <p className="mt-3 text-xs text-ink/60">
             ● booked · ◐ held · ✕ blocked · green available · click green/red cells to block/unblock
           </p>
         </div>

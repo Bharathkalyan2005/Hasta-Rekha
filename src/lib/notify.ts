@@ -1,24 +1,70 @@
-// Owner notification: automatic email backup via Resend.
+// Owner + customer notification: automatic email backup via Resend.
 // WhatsApp is handled separately as a free click-to-chat link (lib/whatsapp.ts).
 // Server-only. Never throws — a failed notification must never fail a booking.
+import { clerkClient } from "@clerk/nextjs/server";
 import { and, eq, gte, isNull } from "drizzle-orm";
 import { db } from "@/db";
-import { bookings } from "@/db/schema";
+import { bookings, users } from "@/db/schema";
 import { Booking, formatLongDate, formatTime } from "@/lib/bookings";
+import { buildOwnerWhatsAppLink } from "@/lib/whatsapp";
 
 const RESEND_ENDPOINT = "https://api.resend.com/emails";
+
+// Email palette mirrors the site theme (sand / wine / ink / gold).
+const C = {
+  ink: "#3A1B20",
+  muted: "#6B5560",
+  wine: "#7F011F",
+  wineDark: "#5E0117",
+  gold: "#B8892B",
+  card: "#FBF5E4",
+  line: "#D9C9A0",
+};
 
 function adminUrl(): string {
   const base = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
   return `${base.replace(/\/$/, "")}/admin`;
 }
 
-export async function sendOwnerEmail(booking: Booking): Promise<void> {
+async function resendSend(payload: Record<string, unknown>): Promise<void> {
   const apiKey = process.env.RESEND_API_KEY;
-  const to = process.env.OWNER_EMAIL;
-  if (!apiKey || !to) {
-    throw new Error("RESEND_API_KEY or OWNER_EMAIL not configured");
+  const from = process.env.OWNER_EMAIL_FROM || "Hasta Rekha <onboarding@resend.dev>";
+  if (!apiKey) throw new Error("RESEND_API_KEY not configured");
+
+  const res = await fetch(RESEND_ENDPOINT, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ from, ...payload }),
+  });
+
+  if (!res.ok) {
+    const body = await res.text().catch(() => "");
+    throw new Error(`Resend failed: ${res.status} ${body.slice(0, 200)}`);
   }
+}
+
+function bookingRows(booking: Booking): string {
+  const date = formatLongDate(booking.slotDate);
+  const time = `${formatTime(booking.slotTime)} IST`;
+  return `
+      <table style="border-collapse:collapse;font-size:14px">
+        <tr><td style="padding:4px 12px 4px 0;color:${C.muted}">Name</td><td>${booking.customerName}</td></tr>
+        <tr><td style="padding:4px 12px 4px 0;color:${C.muted}">Phone</td><td>${booking.phone}</td></tr>
+        <tr><td style="padding:4px 12px 4px 0;color:${C.muted}">Date</td><td>${date}</td></tr>
+        <tr><td style="padding:4px 12px 4px 0;color:${C.muted}">Time</td><td>${time}</td></tr>
+        <tr><td style="padding:4px 12px 4px 0;color:${C.muted}">Birth date</td><td>${booking.birthDate}</td></tr>
+        <tr><td style="padding:4px 12px 4px 0;color:${C.muted}">Birth time</td><td>${booking.birthTime}</td></tr>
+        <tr><td style="padding:4px 12px 4px 0;color:${C.muted}">Birth place</td><td>${booking.birthPlace}</td></tr>
+        ${booking.question ? `<tr><td style="padding:4px 12px 4px 0;color:${C.muted}">Question</td><td>${booking.question}</td></tr>` : ""}
+      </table>`;
+}
+
+export async function sendOwnerEmail(booking: Booking): Promise<void> {
+  const to = process.env.OWNER_EMAIL;
+  if (!to) throw new Error("OWNER_EMAIL not configured");
 
   const date = formatLongDate(booking.slotDate);
   const time = `${formatTime(booking.slotTime)} IST`;
@@ -41,48 +87,97 @@ export async function sendOwnerEmail(booking: Booking): Promise<void> {
     .join("\n");
 
   const html = `
-    <div style="font-family:Georgia,serif;max-width:560px;margin:0 auto;color:#2A1B5C">
-      <h2 style="color:#C2185B">New Hasta Rekha booking</h2>
-      <p style="font-size:20px;font-weight:bold">${booking.publicId}</p>
-      <table style="border-collapse:collapse;font-size:14px">
-        <tr><td style="padding:4px 12px 4px 0;color:#4A4262">Name</td><td>${booking.customerName}</td></tr>
-        <tr><td style="padding:4px 12px 4px 0;color:#4A4262">Phone</td><td>${booking.phone}</td></tr>
-        <tr><td style="padding:4px 12px 4px 0;color:#4A4262">Date</td><td>${date}</td></tr>
-        <tr><td style="padding:4px 12px 4px 0;color:#4A4262">Time</td><td>${time}</td></tr>
-        <tr><td style="padding:4px 12px 4px 0;color:#4A4262">Birth date</td><td>${booking.birthDate}</td></tr>
-        <tr><td style="padding:4px 12px 4px 0;color:#4A4262">Birth time</td><td>${booking.birthTime}</td></tr>
-        <tr><td style="padding:4px 12px 4px 0;color:#4A4262">Birth place</td><td>${booking.birthPlace}</td></tr>
-        ${booking.question ? `<tr><td style="padding:4px 12px 4px 0;color:#4A4262">Question</td><td>${booking.question}</td></tr>` : ""}
-      </table>
+    <div style="font-family:Georgia,serif;max-width:560px;margin:0 auto;color:${C.ink};background:${C.card};border:1px solid ${C.line};border-radius:16px;padding:24px">
+      <h2 style="color:${C.wine};margin-top:0">New Hasta Rekha booking</h2>
+      <p style="font-size:20px;font-weight:bold;color:${C.wine}">${booking.publicId}</p>
+      ${bookingRows(booking)}
       <p style="margin-top:20px">
-        <a href="${adminUrl()}" style="background:#C2185B;color:#fff;padding:10px 20px;border-radius:999px;text-decoration:none">Open admin dashboard</a>
+        <a href="${adminUrl()}" style="background:${C.wine};color:${C.card};padding:10px 20px;border-radius:999px;text-decoration:none">Open admin dashboard</a>
       </p>
     </div>`;
 
-  const res = await fetch(RESEND_ENDPOINT, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      from: process.env.OWNER_EMAIL_FROM || "Hasta Rekha <onboarding@resend.dev>",
-      to: [to],
-      subject: `New booking ${booking.publicId} — ${booking.customerName} on ${date} ${time}`,
-      text,
-      html,
-    }),
+  await resendSend({
+    to: [to],
+    subject: `New booking ${booking.publicId} — ${booking.customerName} on ${date} ${time}`,
+    text,
+    html,
   });
+}
 
-  if (!res.ok) {
-    const body = await res.text().catch(() => "");
-    throw new Error(`Resend failed: ${res.status} ${body.slice(0, 200)}`);
+// Customer's email: prefer the synced users table, fall back to Clerk.
+async function customerEmail(booking: Booking): Promise<string | null> {
+  try {
+    const [u] = await db
+      .select({ email: users.email })
+      .from(users)
+      .where(eq(users.clerkId, booking.userId));
+    if (u?.email) return u.email;
+  } catch {
+    // fall through to Clerk
+  }
+  try {
+    const client = await clerkClient();
+    const cu = await client.users.getUser(booking.userId);
+    return (
+      cu.emailAddresses.find((e) => e.id === cu.primaryEmailAddressId)
+        ?.emailAddress ??
+      cu.emailAddresses[0]?.emailAddress ??
+      null
+    );
+  } catch {
+    return null;
   }
 }
 
-// Atomically claim the notification right, send the email, and release the
-// claim if sending fails so the cron retry can pick it up.
-// Returns true if this call sent the notification.
+export async function sendCustomerEmail(booking: Booking): Promise<void> {
+  const to = await customerEmail(booking);
+  if (!to) return; // no email on file — nothing to send
+
+  const date = formatLongDate(booking.slotDate);
+  const time = `${formatTime(booking.slotTime)} IST`;
+  const waLink = buildOwnerWhatsAppLink(booking);
+
+  const text = [
+    `Hi ${booking.customerName},`,
+    "",
+    `Your Hasta Rekha consultation is confirmed.`,
+    `Booking ID: ${booking.publicId}`,
+    `Date: ${date}`,
+    `Time: ${time}`,
+    "",
+    "The astrologer will call you at your slot time. Please keep your phone reachable.",
+    waLink ? `Send booking details on WhatsApp: ${waLink}` : null,
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  const html = `
+    <div style="font-family:Georgia,serif;max-width:560px;margin:0 auto;color:${C.ink};background:${C.card};border:1px solid ${C.line};border-radius:16px;padding:24px">
+      <h2 style="color:${C.wine};margin-top:0">Booking confirmed</h2>
+      <p style="font-size:20px;font-weight:bold;color:${C.wine}">${booking.publicId}</p>
+      <table style="border-collapse:collapse;font-size:14px">
+        <tr><td style="padding:4px 12px 4px 0;color:${C.muted}">Date</td><td>${date}</td></tr>
+        <tr><td style="padding:4px 12px 4px 0;color:${C.muted}">Time</td><td>${time}</td></tr>
+      </table>
+      <p style="font-size:14px">The astrologer will call you at your slot time. Please keep your phone reachable.</p>
+      ${
+        waLink
+          ? `<p style="margin-top:16px"><a href="${waLink}" style="background:${C.wine};color:${C.card};padding:10px 20px;border-radius:999px;text-decoration:none">Send booking details on WhatsApp</a></p>`
+          : ""
+      }
+    </div>`;
+
+  await resendSend({
+    to: [to],
+    subject: `Your Hasta Rekha booking ${booking.publicId} — ${date} ${time}`,
+    text,
+    html,
+  });
+}
+
+// Atomically claim the notification right, send the emails, and release the
+// claim if the owner email fails so the cron retry can pick it up.
+// Returns true if this call sent the owner notification.
 export async function notifyOwner(booking: Booking): Promise<boolean> {
   try {
     const claimed = await db
@@ -93,10 +188,23 @@ export async function notifyOwner(booking: Booking): Promise<boolean> {
 
     if (claimed.length === 0) return false; // already notified
 
+    let ownerOk = true;
     try {
       await sendOwnerEmail(booking);
-      return true;
     } catch (e) {
+      ownerOk = false;
+      console.error(`owner notify failed for ${booking.publicId}:`, e);
+    }
+
+    // Customer email is best-effort and independent — a failure here must
+    // never affect the owner notification or the booking.
+    try {
+      await sendCustomerEmail(booking);
+    } catch (e) {
+      console.error(`customer notify failed for ${booking.publicId}:`, e);
+    }
+
+    if (!ownerOk) {
       // Release the claim so a retry is possible. Never throw.
       try {
         await db
@@ -106,9 +214,9 @@ export async function notifyOwner(booking: Booking): Promise<boolean> {
       } catch {
         // Best effort — if this fails the row keeps owner_notified_at set.
       }
-      console.error(`owner notify failed for ${booking.publicId}:`, e);
       return false;
     }
+    return true;
   } catch (e) {
     console.error(`owner notify claim failed for ${booking.publicId}:`, e);
     return false;

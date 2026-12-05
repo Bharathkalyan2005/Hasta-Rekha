@@ -6,11 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "seed:dev": "node --env-file=.env.local scripts/seed-dev.mjs"
   },
   "dependencies": {
-    "@clerk/localizations": "^4.26.3",
-    "@clerk/nextjs": "^6.39.9",
+    "@clerk/localizations": "^4.29.2",
+    "@clerk/nextjs": "^6.39.11",
     "@neondatabase/serverless": "^1.2.1",
     "drizzle-orm": "^0.45.4",
     "framer-motion": "^11.11.0",

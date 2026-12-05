@@ -17,12 +17,14 @@ import {
 type Step = 1 | 2 | 3;
 
 const SLOT_STYLE: Record<SlotStatus, string> = {
-  available: "border-rani/40 bg-rani/10 text-body hover:bg-rani/25",
-  held: "border-indigo/40 bg-indigo/10 text-body/50 cursor-not-allowed",
-  booked: "border-line/10 bg-saffron/5 text-body/30 cursor-not-allowed line-through",
-  blocked: "border-red-400/30 bg-red-400/10 text-red-700/60 cursor-not-allowed",
-  past: "border-line/5 bg-transparent text-body/25 cursor-not-allowed",
+  available: "border-line bg-card text-ink hover:border-wine/60",
+  held: "border-rose bg-rose/50 text-ink/60 cursor-not-allowed",
+  booked: "border-line bg-sand-deep text-ink/65 cursor-not-allowed line-through",
+  blocked: "border-line bg-sand-deep text-ink/65 cursor-not-allowed line-through",
+  past: "border-line/30 bg-transparent text-ink/65 cursor-not-allowed",
 };
+
+const SLOT_SELECTED = "border-wine bg-wine text-sand";
 
 function BookPageInner() {
   const { t, lang } = useI18n();
@@ -142,12 +144,12 @@ function BookPageInner() {
   };
 
   const inputCls =
-    "w-full rounded-xl border border-line/25 bg-ivory px-4 py-3 text-body placeholder:text-body/30 focus:border-line focus:outline-none";
-  const labelCls = "mb-1.5 block text-sm text-body/80";
+    "w-full rounded-xl border border-line bg-card px-4 py-3 text-ink placeholder:text-ink/65 focus:border-wine focus:outline-none";
+  const labelCls = "mb-1.5 block text-sm text-ink/80";
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-12 pb-28 md:pb-12">
-      <h1 className="font-display text-4xl text-indigo">{t.book.title}</h1>
+      <h1 className="font-display text-4xl text-wine">{t.book.title}</h1>
 
       {/* step indicator */}
       <div className="mt-6 flex gap-2 text-xs">
@@ -155,7 +157,7 @@ function BookPageInner() {
           <div
             key={s}
             className={`flex-1 rounded-full px-3 py-2 text-center ${
-              step === i + 1 ? "bg-rani font-semibold text-white" : "bg-card text-body/50"
+              step === i + 1 ? "bg-wine font-semibold text-sand" : "bg-card text-ink/65"
             }`}
           >
             {i + 1}. {s}
@@ -167,7 +169,7 @@ function BookPageInner() {
         {/* STEP 1 — slot picker */}
         {step === 1 && (
           <motion.div key="s1" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
-            <p className="mt-8 mb-3 text-sm text-body/60">{t.book.stepSlot}</p>
+            <p className="mt-8 mb-3 text-sm text-ink/60">{t.book.stepSlot}</p>
             <div className="flex gap-2 overflow-x-auto pb-2">
               {days.map((d) => (
                 <button
@@ -178,8 +180,8 @@ function BookPageInner() {
                   }}
                   className={`flex min-w-[64px] flex-col items-center rounded-xl border px-3 py-2.5 transition-colors ${
                     selectedDate === d.date
-                      ? "border-line bg-rani/20 text-indigo"
-                      : "border-line/20 bg-card text-body/70 hover:border-line/50"
+                      ? "border-wine bg-rose text-wine"
+                      : "border-line bg-card text-ink/70 hover:border-wine/50"
                   }`}
                 >
                   <span className="text-[10px] uppercase">{d.weekday}</span>
@@ -190,11 +192,11 @@ function BookPageInner() {
 
             {selectedDate && (
               <div className="mt-6">
-                <p className="mb-3 text-sm text-body/60">
+                <p className="mb-3 text-sm text-ink/60">
                   {formatSlotDate(selectedDate, lang)}
                 </p>
                 {loadingSlots ? (
-                  <p className="text-sm text-body/40">Loading slots…</p>
+                  <p className="text-sm text-ink/60">Loading slots…</p>
                 ) : (
                   <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5">
                     {times.map((tm) => {
@@ -206,8 +208,8 @@ function BookPageInner() {
                           disabled={st !== "available"}
                           onClick={() => setSelectedTime(tm)}
                           title={t.book[st]}
-                          className={`rounded-lg border px-2 py-2.5 text-sm transition-colors ${SLOT_STYLE[st]} ${
-                            selected ? "ring-2 ring-rani" : ""
+                          className={`rounded-lg border px-2 py-2.5 text-sm transition-colors ${
+                            selected ? SLOT_SELECTED : SLOT_STYLE[st]
                           }`}
                         >
                           {formatTime(tm)}
@@ -216,11 +218,11 @@ function BookPageInner() {
                     })}
                   </div>
                 )}
-                <div className="mt-4 flex flex-wrap gap-3 text-xs text-body/50">
-                  <span className="flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-rani/60" /> {t.book.available}</span>
-                  <span className="flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-indigo/60" /> {t.book.held}</span>
-                  <span className="flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-saffron/40" /> {t.book.booked}</span>
-                  <span className="flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-red-400/60" /> {t.book.blocked}</span>
+                <div className="mt-4 flex flex-wrap gap-3 text-xs text-ink/65">
+                  <span className="flex items-center gap-1"><i className="h-2 w-2 rounded-full border border-line bg-card" /> {t.book.available}</span>
+                  <span className="flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-rose" /> {t.book.held}</span>
+                  <span className="flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-sand-deep" /> {t.book.booked} / {t.book.blocked}</span>
+                  <span className="flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-transparent opacity-40" /> {t.book.past}</span>
                 </div>
               </div>
             )}
@@ -234,7 +236,7 @@ function BookPageInner() {
                 }
                 setStep(2);
               }}
-              className="mt-8 w-full rounded-full bg-rani py-3.5 font-semibold text-white transition-colors hover:bg-rani-dark disabled:opacity-40"
+              className="mt-8 w-full rounded-full bg-wine py-3.5 font-semibold text-sand transition-colors hover:bg-wine-dark disabled:opacity-40"
             >
               {t.book.continue}
             </button>
@@ -245,8 +247,8 @@ function BookPageInner() {
         {step === 2 && (
           <motion.div key="s2" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
             <div className="mt-8 rounded-2xl border border-line/20 bg-card/60 p-5">
-              <p className="text-sm text-body/60">{t.book.stepSlot}</p>
-              <p className="font-display text-xl text-indigo">
+              <p className="text-sm text-ink/60">{t.book.stepSlot}</p>
+              <p className="font-display text-xl text-wine">
                 {selectedDate && formatSlotDate(selectedDate, lang)} · {selectedTime && formatTime(selectedTime)}
               </p>
             </div>
@@ -267,8 +269,8 @@ function BookPageInner() {
               <div>
                 <label className={labelCls}>{t.book.tob}</label>
                 <input type="time" className={inputCls} disabled={form.tobUnknown} value={form.tob} onChange={(e) => setForm({ ...form, tob: e.target.value })} />
-                <label className="mt-2 flex items-center gap-2 text-sm text-body/70">
-                  <input type="checkbox" checked={form.tobUnknown} onChange={(e) => setForm({ ...form, tobUnknown: e.target.checked })} className="accent-rani" />
+                <label className="mt-2 flex items-center gap-2 text-sm text-ink/70">
+                  <input type="checkbox" checked={form.tobUnknown} onChange={(e) => setForm({ ...form, tobUnknown: e.target.checked })} className="accent-wine" />
                   {t.book.tobUnknown}
                 </label>
               </div>
@@ -285,20 +287,20 @@ function BookPageInner() {
                   value={form.question}
                   onChange={(e) => setForm({ ...form, question: e.target.value })}
                 />
-                <p className="mt-1 text-right text-xs text-body/40">{form.question.length}/300</p>
+                <p className="mt-1 text-right text-xs text-ink/60">{form.question.length}/300</p>
               </div>
             </div>
 
             {error && <p className="mt-4 text-sm text-red-700">{error}</p>}
 
             <div className="mt-6 flex gap-3">
-              <button onClick={() => setStep(1)} className="rounded-full border border-line/40 px-6 py-3 text-body/80">
+              <button onClick={() => setStep(1)} className="rounded-full border border-line/40 px-6 py-3 text-ink/80">
                 ←
               </button>
               <button
                 disabled={!canContinueDetails}
                 onClick={() => setStep(3)}
-                className="flex-1 rounded-full bg-rani py-3 font-semibold text-white transition-colors hover:bg-rani-dark disabled:opacity-40"
+                className="flex-1 rounded-full bg-wine py-3 font-semibold text-sand transition-colors hover:bg-wine-dark disabled:opacity-40"
               >
                 {t.book.continue}
               </button>
@@ -310,35 +312,35 @@ function BookPageInner() {
         {step === 3 && (
           <motion.div key="s3" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
             <div className="mt-8 rounded-2xl border border-line/20 bg-card/60 p-6">
-              <p className="text-sm text-body/60">{t.book.stepPay}</p>
+              <p className="text-sm text-ink/60">{t.book.stepPay}</p>
               <div className="mt-4 space-y-2 text-sm">
-                <div className="flex justify-between"><span className="text-body/60">{t.book.name}</span><span>{form.name}</span></div>
-                <div className="flex justify-between"><span className="text-body/60">{t.book.phone}</span><span>{form.phone}</span></div>
-                <div className="flex justify-between"><span className="text-body/60">{t.book.dob}</span><span>{form.dob}</span></div>
+                <div className="flex justify-between"><span className="text-ink/60">{t.book.name}</span><span>{form.name}</span></div>
+                <div className="flex justify-between"><span className="text-ink/60">{t.book.phone}</span><span>{form.phone}</span></div>
+                <div className="flex justify-between"><span className="text-ink/60">{t.book.dob}</span><span>{form.dob}</span></div>
                 <div className="flex justify-between border-t border-line/15 pt-3">
-                  <span className="text-body/60">{t.book.stepSlot}</span>
-                  <span className="text-indigo">{selectedDate && formatSlotDate(selectedDate, lang)} · {selectedTime && formatTime(selectedTime)}</span>
+                  <span className="text-ink/60">{t.book.stepSlot}</span>
+                  <span className="text-wine">{selectedDate && formatSlotDate(selectedDate, lang)} · {selectedTime && formatTime(selectedTime)}</span>
                 </div>
                 <div className="flex justify-between text-lg">
-                  <span className="text-body/60">Total</span>
-                  <span className="font-display text-2xl text-indigo">₹9</span>
+                  <span className="text-ink/60">Total</span>
+                  <span className="font-display text-2xl text-wine">₹9</span>
                 </div>
               </div>
             </div>
 
-            <p className="mt-4 text-xs text-body/50">{t.book.holdNote}</p>
-            <p className="mt-2 text-xs text-indigo/80">{t.book.signInNote}</p>
+            <p className="mt-4 text-xs text-ink/65">{t.book.holdNote}</p>
+            <p className="mt-2 text-xs text-wine/80">{t.book.signInNote}</p>
 
             {error && <p className="mt-4 text-sm text-red-700">{error}</p>}
 
             <div className="mt-6 flex gap-3">
-              <button onClick={() => setStep(2)} disabled={paying} className="rounded-full border border-line/40 px-6 py-3 text-body/80 disabled:opacity-40">
+              <button onClick={() => setStep(2)} disabled={paying} className="rounded-full border border-line/40 px-6 py-3 text-ink/80 disabled:opacity-40">
                 ←
               </button>
               <button
                 onClick={handlePay}
                 disabled={paying}
-                className="flex-1 rounded-full bg-rani py-3.5 font-semibold text-white transition-colors hover:bg-rani-dark disabled:opacity-60"
+                className="flex-1 rounded-full bg-wine py-3.5 font-semibold text-sand transition-colors hover:bg-wine-dark disabled:opacity-60"
               >
                 {paying ? t.book.processing : t.book.payNow}
               </button>

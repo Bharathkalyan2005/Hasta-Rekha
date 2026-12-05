@@ -11,6 +11,65 @@ node --env-file=.env.local scripts/init-db.mjs   # create tables (idempotent)
 npm run dev
 ```
 
+### Local database safety
+
+**Always use a separate Neon branch for development.** Create a dev branch in your Neon dashboard and use its connection string in `.env.local`. This ensures demo data never touches production data.
+
+## Local demo logins
+
+For local development only, use Clerk's Test mode with these demo accounts:
+
+| Role | Email | Verification code |
+|---|---|---|
+| Customer | `customer+clerk_test@example.com` | `424242` |
+| Admin | `admin+clerk_test@example.com` | `424242` |
+
+### Clerk Test mode setup
+
+1. In your Clerk dashboard, ensure you're using a **development instance** (not production).
+2. Enable **Email verification code** as a sign-in/sign-up strategy.
+3. The `+clerk_test` addresses are Clerk's built-in test emails — they always accept code `424242`.
+
+### Local admin access
+
+Add to `.env.local`:
+```
+ADMIN_EMAILS=admin+clerk_test@example.com,rekhahasta507@gmail.com
+```
+
+**Never** include `+clerk_test` addresses in production environment variables.
+
+### Seeding demo data
+
+To insert demo bookings and blocked slots:
+
+```bash
+# Add to .env.local:
+ALLOW_SEED=true
+DEV_DATABASE_HINT=dev  # or 'localhost' or part of your dev DB hostname
+
+# Run the seed script:
+npm run seed:dev
+```
+
+The script is idempotent (safe to re-run) and includes safety guards:
+- Refuses to run if `NODE_ENV=production`
+- Requires `ALLOW_SEED=true`
+- Verifies `DATABASE_URL` host matches `DEV_DATABASE_HINT`
+
+After first sign-in as the demo customer, link the seeded bookings to the real Clerk user ID:
+```sql
+UPDATE bookings SET user_id = '<real-clerk-user-id>' WHERE user_id = 'user_demo_customer';
+```
+
+### Razorpay Test Mode
+
+For local payment testing, use Razorpay's test mode:
+- Test cards: https://razorpay.com/docs/payments/payments/test-card-details/
+- Test UPI: https://razorpay.com/docs/payments/upi/test-upi-details/
+
+The app currently simulates Razorpay checkout (see `src/app/api/bookings/[id]/pay/route.ts`). In production, integrate the real Razorpay SDK and webhook verification.
+
 ## Authentication (Clerk)
 
 Sign-in/up is handled by [Clerk](https://clerk.com) (`@clerk/nextjs` v6, compatible with Next.js 14).
@@ -30,6 +89,19 @@ Sign-in/up is handled by [Clerk](https://clerk.com) (`@clerk/nextjs` v6, compati
 - [ ] Signed in as the admin email (`ADMIN_EMAILS`): Admin link visible, dashboard works, can block slots.
 - [ ] `/api/cron/retry-notify` still works with `Authorization: Bearer $CRON_SECRET` and no session.
 - [ ] Switching EN/తెలుగు keeps the user signed in (Clerk session is cookie-based, independent of `hr-lang`).
+
+### Demo login checklist (local only)
+
+See [docs/demo-login-checklist.md](docs/demo-login-checklist.md) for a detailed manual test checklist.
+
+Quick summary:
+- [ ] Demo login hint appears on `/sign-in` and `/sign-up` in development mode only.
+- [ ] Sign in as `customer+clerk_test@example.com` with code `424242`.
+- [ ] Navigate to `/my-bookings` — should see only that user's bookings (after seed + user_id link).
+- [ ] Sign out, sign in as `admin+clerk_test@example.com` with code `424242`.
+- [ ] Navigate to `/admin` — should see admin dashboard with all bookings.
+- [ ] Sign in as a normal user (not in `ADMIN_EMAILS`) and try `/admin` — should redirect or 403.
+- [ ] Run `npm run build` and verify the string `clerk_test` does not appear in the production build output.
 
 ## Owner notifications
 
@@ -53,9 +125,9 @@ See `.env.example`. Never commit `.env.local`.
 
 ### Resend setup (free tier is enough)
 
-1. Sign up at https://resend.com and create an API key → `RESEND_API_KEY`.
+1. Sign up at https://resend.com **with the astrologer's email `rekhahasta507@gmail.com`** and create an API key → `RESEND_API_KEY`.
 2. Verify your sending domain, or use the test sender `onboarding@resend.dev` (only delivers to your own Resend account email — fine for testing).
-3. Set `OWNER_EMAIL` to the astrologer's inbox.
+3. Set `OWNER_EMAIL` to the astrologer's inbox (`rekhahasta507@gmail.com`). Customers who have an email on file (synced from Clerk) also get a confirmation email with their booking ID and the WhatsApp button.
 
 ### Notification reliability
 
