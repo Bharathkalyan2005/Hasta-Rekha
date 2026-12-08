@@ -17,12 +17,12 @@ import {
 import { buildCustomerWhatsAppLink } from "@/lib/whatsapp";
 
 const STATUS_COLOR: Record<string, string> = {
-  pending: "text-wine",
-  confirmed: "text-wine",
+  pending: "text-mocha",
+  confirmed: "text-mocha",
   completed: "text-emerald-700",
   missed: "text-red-700",
-  cancelled: "text-ink/65",
-  expired: "text-ink/60",
+  cancelled: "text-mocha-deep/65",
+  expired: "text-mocha-deep/60",
 };
 
 export default function AdminPage() {
@@ -30,13 +30,12 @@ export default function AdminPage() {
   const [tab, setTab] = useState<"today" | "calendar">("today");
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [blocked, setBlocked] = useState<BlockedSlot[]>([]);
-  const [selectedDate, setSelectedDate] = useState<string>("");
+  const days = useMemo(() => next14Days(), []);
+  const todayStr = istDateStr(istNow());
+  const [selectedDate, setSelectedDate] = useState<string>(todayStr);
   const [blockReason, setBlockReason] = useState("");
   const [query, setQuery] = useState("");
   const [loaded, setLoaded] = useState(false);
-
-  const days = useMemo(() => next14Days(), []);
-  const todayStr = istDateStr(istNow());
 
   const refresh = useCallback(async () => {
     try {
@@ -57,8 +56,7 @@ export default function AdminPage() {
 
   useEffect(() => {
     refresh();
-    if (!selectedDate) setSelectedDate(todayStr);
-  }, [refresh, selectedDate, todayStr]);
+  }, [refresh]);
 
   const q = query.trim().toLowerCase();
   const todayBookings = bookings
@@ -108,28 +106,28 @@ export default function AdminPage() {
     );
 
   const cellColor: Record<SlotStatus, string> = {
-    available: "bg-card text-ink border-line",
-    held: "bg-rose/70 text-ink border-rose",
-    booked: "bg-wine/15 text-wine border-wine/40",
-    blocked: "bg-sand-deep text-ink/65 border-line",
-    past: "bg-transparent text-ink/65 border-line/20",
+    available: "bg-card text-mocha-deep border-line",
+    held: "bg-champagne/70 text-mocha-deep border-champagne",
+    booked: "bg-mocha/15 text-mocha border-mocha/40",
+    blocked: "bg-champagne/50 text-mocha-deep/65 border-line",
+    past: "bg-transparent text-mocha-deep/65 border-line/20",
   };
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-4xl text-wine">{t.admin.title}</h1>
-          <p className="mt-1 text-xs text-ink/60">{t.admin.demoNote}</p>
+          <h1 className="font-display text-4xl text-mocha">{t.admin.title}</h1>
+          <p className="mt-1 text-xs text-mocha-deep/60">{t.admin.demoNote}</p>
         </div>
         <div className="flex gap-6 rounded-2xl border border-line/20 bg-card/60 px-6 py-4">
           <div>
-            <p className="text-xs text-ink/65">{t.admin.earnings} · {t.admin.today}</p>
-            <p className="font-display text-2xl text-wine">₹{todayEarnings}</p>
+            <p className="text-xs text-mocha-deep/65">{t.admin.earnings} · {t.admin.today}</p>
+            <p className="font-display text-2xl text-mocha">₹{todayEarnings}</p>
           </div>
           <div>
-            <p className="text-xs text-ink/65">{t.admin.earnings} · 14d</p>
-            <p className="font-display text-2xl text-wine">₹{windowEarnings}</p>
+            <p className="text-xs text-mocha-deep/65">{t.admin.earnings} · 14d</p>
+            <p className="font-display text-2xl text-mocha">₹{windowEarnings}</p>
           </div>
         </div>
       </div>
@@ -141,7 +139,7 @@ export default function AdminPage() {
             key={tb}
             onClick={() => setTab(tb)}
             className={`rounded-full px-5 py-2 text-sm ${
-              tab === tb ? "bg-wine font-semibold text-sand" : "border border-line/30 text-ink/70"
+              tab === tb ? "bg-mocha font-semibold text-champagne" : "border border-line/30 text-mocha-deep/70"
             }`}
           >
             {tb === "today" ? t.admin.today : t.admin.calendar}
@@ -150,17 +148,17 @@ export default function AdminPage() {
       </div>
 
       {!loaded ? (
-        <p className="mt-10 text-ink/65">Loading…</p>
+        <p className="mt-10 text-mocha-deep/65">Loading…</p>
       ) : tab === "today" ? (
         <div className="mt-6 space-y-3">
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search by booking ID, name or phone…"
-            className="w-full max-w-md rounded-xl border border-line/30 bg-card px-4 py-2.5 text-sm text-ink placeholder:text-ink/65 focus:border-line focus:outline-none"
+            className="w-full max-w-md rounded-xl border border-line/30 bg-card px-4 py-2.5 text-sm text-mocha-deep placeholder:text-mocha-deep/65 focus:border-amber focus:outline-none"
           />
           {todayBookings.length === 0 && (
-            <p className="rounded-2xl border border-line/15 bg-card/60 p-8 text-center text-ink/65">
+            <p className="rounded-2xl border border-line/15 bg-card/60 p-8 text-center text-mocha-deep/65">
               {t.admin.noBookings}
             </p>
           )}
@@ -168,19 +166,19 @@ export default function AdminPage() {
             <div key={b.id} className="rounded-2xl border border-line/15 bg-card/60 p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="font-display text-xl text-wine">
+                  <p className="font-display text-xl text-mocha">
                     {formatTime(b.slotTime)} · {b.customerName}
                   </p>
-                  <p className="mt-0.5 font-mono text-xs font-semibold tracking-wide text-wine">{b.publicId}</p>
+                  <p className="mt-0.5 font-mono text-xs font-semibold tracking-wide text-mocha">{b.publicId}</p>
                   <div className="mt-1 flex flex-wrap items-center gap-3">
-                    <a href={`tel:${b.phone}`} className="text-sm text-ink/80 underline decoration-wine/40">
+                    <a href={`tel:${b.phone}`} className="text-sm text-mocha-deep/80 underline decoration-mocha/40">
                       {b.phone}
                     </a>
                     <a
                       href={buildCustomerWhatsAppLink(b.phone, b.publicId)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-sm font-medium text-wine underline decoration-wine/40 hover:text-wine"
+                      className="text-sm font-medium text-mocha underline decoration-mocha/40 hover:text-mocha"
                     >
                       {t.admin.chatWhatsApp}
                     </a>
@@ -190,10 +188,10 @@ export default function AdminPage() {
                       {t.admin.notifyFailed}
                     </span>
                   )}
-                  <p className="mt-1 text-xs text-ink/65">
+                  <p className="mt-1 text-xs text-mocha-deep/65">
                     {t.admin.birth}: {b.birthDate} {b.birthTime !== "Unknown" ? `· ${b.birthTime}` : ""} · {b.birthPlace}
                   </p>
-                  {b.question && <p className="mt-1 text-sm text-ink/60">Q: {b.question}</p>}
+                  {b.question && <p className="mt-1 text-sm text-mocha-deep/60">Q: {b.question}</p>}
                 </div>
                 <div className="flex flex-col items-end gap-2">
                   <span className={`text-sm font-semibold ${STATUS_COLOR[b.status]}`}>
@@ -225,11 +223,11 @@ export default function AdminPage() {
       ) : (
         <div className="mt-6">
           <div className="flex flex-wrap items-center gap-3">
-            <label className="text-sm text-ink/70">{t.book.stepSlot}:</label>
+            <label className="text-sm text-mocha-deep/70">{t.book.stepSlot}:</label>
             <select
               value={selectedDate}
               onChange={(e) => setSelectedDate(e.target.value)}
-              className="rounded-lg border border-line/30 bg-card px-3 py-2 text-ink"
+              className="rounded-lg border border-line/30 bg-card px-3 py-2 text-mocha-deep"
             >
               {days.map((d) => (
                 <option key={d.date} value={d.date}>
@@ -241,7 +239,7 @@ export default function AdminPage() {
               value={blockReason}
               onChange={(e) => setBlockReason(e.target.value)}
               placeholder={t.admin.blockSlot}
-              className="rounded-lg border border-line/30 bg-card px-3 py-2 text-sm text-ink placeholder:text-ink/65"
+              className="rounded-lg border border-line/30 bg-card px-3 py-2 text-sm text-mocha-deep placeholder:text-mocha-deep/65"
             />
           </div>
 
@@ -249,15 +247,15 @@ export default function AdminPage() {
             <table className="w-full min-w-[720px] border-separate border-spacing-1 text-xs">
               <thead>
                 <tr>
-                  <th className="p-2 text-left text-ink/65"></th>
+                  <th className="p-2 text-left text-mocha-deep/65"></th>
                   {slotTimes().map((tm) => (
-                    <th key={tm} className="p-1 font-normal text-ink/65">{formatTime(tm)}</th>
+                    <th key={tm} className="p-1 font-normal text-mocha-deep/65">{formatTime(tm)}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td className="whitespace-nowrap p-2 font-medium text-ink/70">
+                  <td className="whitespace-nowrap p-2 font-medium text-mocha-deep/70">
                     {formatSlotDate(selectedDate, lang)}
                   </td>
                   {slotTimes().map((tm) => {
@@ -284,7 +282,7 @@ export default function AdminPage() {
               </tbody>
             </table>
           </div>
-          <p className="mt-3 text-xs text-ink/60">
+          <p className="mt-3 text-xs text-mocha-deep/60">
             ● booked · ◐ held · ✕ blocked · green available · click green/red cells to block/unblock
           </p>
         </div>

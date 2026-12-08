@@ -1,11 +1,27 @@
 // Server-side auth helpers. Never import this from client components —
 // it uses Clerk's server API and ADMIN_EMAILS must stay server-only.
+import { cookies } from "next/headers";
 import { auth, clerkClient } from "@clerk/nextjs/server";
+import {
+  DEV_COOKIE_NAME,
+  DevRole,
+  devUserIdForRole,
+  isDevAuthEnabled,
+  parseDevRole,
+} from "@/lib/dev-auth";
 
-// Returns the Clerk userId for the current request, or null when signed out.
+export async function getDevRole(): Promise<DevRole | null> {
+  if (!isDevAuthEnabled()) return null;
+  const store = await cookies();
+  return parseDevRole(store.get(DEV_COOKIE_NAME)?.value);
+}
+
+// Returns the Clerk userId (or localhost dev userId in development), or null when signed out.
 export async function getUserId(): Promise<string | null> {
   const { userId } = await auth();
-  return userId;
+  if (userId) return userId;
+  const devRole = await getDevRole();
+  return devRole ? devUserIdForRole(devRole) : null;
 }
 
 function adminEmails(): string[] {
@@ -19,6 +35,7 @@ function adminEmails(): string[] {
 export async function isAdmin(userId?: string | null): Promise<boolean> {
   const uid = userId ?? (await getUserId());
   if (!uid) return false;
+  if (isDevAuthEnabled() && uid === devUserIdForRole("admin")) return true;
   const allowed = adminEmails();
   if (allowed.length === 0) return false;
   try {

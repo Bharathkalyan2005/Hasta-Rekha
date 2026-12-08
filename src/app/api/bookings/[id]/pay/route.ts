@@ -11,13 +11,17 @@ export const dynamic = "force-dynamic";
 // POST /api/bookings/[id]/pay
 // PROTOTYPE: simulates Razorpay checkout success + signature verification.
 // In production this is replaced by Razorpay order creation + webhook verification.
-export async function POST(_req: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(
+  _req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
   try {
+    const { id } = await params;
     const userId = await requireUser();
     if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     await expireStalePending();
-    const [row] = await db.select().from(bookings).where(eq(bookings.id, params.id));
+    const [row] = await db.select().from(bookings).where(eq(bookings.id, id));
     if (!row) return NextResponse.json({ error: "Not found" }, { status: 404 });
     if (row.userId !== userId && !(await isAdmin(userId))) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
@@ -42,7 +46,7 @@ export async function POST(_req: NextRequest, { params }: { params: { id: string
         razorpayOrderId: `order_demo_${row.id}`,
         razorpayPaymentId: `pay_demo_${Date.now().toString(36)}`,
       })
-      .where(eq(bookings.id, params.id))
+      .where(eq(bookings.id, id))
       .returning();
 
     // Email the astrologer once (atomic claim inside notifyOwner).

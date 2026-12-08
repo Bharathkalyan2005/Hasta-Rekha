@@ -7,33 +7,33 @@ import { useI18n } from "@/lib/i18n";
 
 const appearance = {
   variables: {
-    colorPrimary: "#7F011F",
-    colorForeground: "#3A1B20",
-    colorBackground: "#FBF5E4",
-    colorInputBackground: "#FBF5E4",
-    colorNeutral: "#3A1B20",
+    colorPrimary: "#5B4632",
+    colorForeground: "#3B2C1F",
+    colorBackground: "#FFFBF0",
+    colorInputBackground: "#FFFBF0",
+    colorNeutral: "#3B2C1F",
     borderRadius: "0.75rem",
     fontFamily: "Inter, sans-serif",
   },
   elements: {
     card: {
-      boxShadow: "0 8px 30px rgba(127,1,31,0.08)",
-      border: "1px solid #D9C9A0",
+      boxShadow: "0 8px 30px rgba(59,44,31,0.08)",
+      border: "1px solid #E6D3A6",
     },
     headerTitle: {
-      color: "#7F011F",
+      color: "#5B4632",
       fontFamily: "'Cormorant Garamond', Georgia, serif",
     },
-    headerSubtitle: { color: "#3A1B20" },
+    headerSubtitle: { color: "#3B2C1F" },
     formButtonPrimary: {
-      background: "#7F011F",
-      "&:hover": { background: "#5E0117" },
+      background: "#5B4632",
+      "&:hover": { background: "#3B2C1F" },
     },
     socialButtonsBlockButton: {
-      border: "1px solid #D9C9A0",
-      color: "#3A1B20",
+      border: "1px solid #E6D3A6",
+      color: "#3B2C1F",
     },
-    footerActionLink: { color: "#7F011F" },
+    footerActionLink: { color: "#5B4632" },
   },
 };
 

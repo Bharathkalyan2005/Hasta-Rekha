@@ -4,6 +4,7 @@ import { clerkClient } from "@clerk/nextjs/server";
 import { db } from "@/db";
 import { bookings, users } from "@/db/schema";
 import { isAdmin, requireUser } from "@/lib/auth";
+import { devUserIdForRole, isDevAuthEnabled } from "@/lib/dev-auth";
 import {
   HOLD_MS,
   PRICE_PAISE,
@@ -95,24 +96,37 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Slot is no longer available" }, { status: 409 });
     }
 
-    // Sync the Clerk user into the users table (idempotent upsert).
+    // Sync the user into the users table (idempotent upsert).
     try {
-      const client = await clerkClient();
-      const cu = await client.users.getUser(userId);
-      const email =
-        cu.emailAddresses.find((e) => e.id === cu.primaryEmailAddressId)
-          ?.emailAddress ?? "";
-      const name =
-        [cu.firstName, cu.lastName].filter(Boolean).join(" ") ||
-        cu.username ||
-        customerName.trim();
-      await db
-        .insert(users)
-        .values({ clerkId: userId, name, email, phone })
-        .onConflictDoUpdate({
-          target: users.clerkId,
-          set: { name, email, phone },
-        });
+      const isDevUser =
+        isDevAuthEnabled() &&
+        (userId === devUserIdForRole("customer") || userId === devUserIdForRole("admin"));
+      if (isDevUser) {
+        await db
+          .insert(users)
+          .values({ clerkId: userId, name: customerName.trim(), email: "", phone })
+          .onConflictDoUpdate({
+            target: users.clerkId,
+            set: { name: customerName.trim(), phone },
+          });
+      } else {
+        const client = await clerkClient();
+        const cu = await client.users.getUser(userId);
+        const email =
+          cu.emailAddresses.find((e) => e.id === cu.primaryEmailAddressId)
+            ?.emailAddress ?? "";
+        const name =
+          [cu.firstName, cu.lastName].filter(Boolean).join(" ") ||
+          cu.username ||
+          customerName.trim();
+        await db
+          .insert(users)
+          .values({ clerkId: userId, name, email, phone })
+          .onConflictDoUpdate({
+            target: users.clerkId,
+            set: { name, email, phone },
+          });
+      }
     } catch (e) {
       // User sync must never block a booking.
       console.error("user sync failed", e);

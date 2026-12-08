@@ -8,13 +8,17 @@ import { isAdmin, requireAdmin, requireUser } from "@/lib/auth";
 export const dynamic = "force-dynamic";
 
 // GET /api/bookings/[id] — owner or admin only
-export async function GET(_req: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(
+  _req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
   try {
+    const { id } = await params;
     const userId = await requireUser();
     if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     await expireStalePending();
-    const [row] = await db.select().from(bookings).where(eq(bookings.id, params.id));
+    const [row] = await db.select().from(bookings).where(eq(bookings.id, id));
     if (!row) return NextResponse.json({ error: "Not found" }, { status: 404 });
     if (row.userId !== userId && !(await isAdmin(userId))) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
@@ -27,8 +31,12 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
 }
 
 // PATCH /api/bookings/[id] — admin status updates (completed / missed / cancelled)
-export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
+export async function PATCH(
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
   try {
+    const { id } = await params;
     const adminId = await requireAdmin();
     if (!adminId) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
@@ -40,7 +48,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     const [row] = await db
       .update(bookings)
       .set({ status })
-      .where(eq(bookings.id, params.id))
+      .where(eq(bookings.id, id))
       .returning();
     if (!row) return NextResponse.json({ error: "Not found" }, { status: 404 });
     return NextResponse.json({ booking: rowToBooking(row) });

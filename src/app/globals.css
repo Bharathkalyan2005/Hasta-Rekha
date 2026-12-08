@@ -3,18 +3,17 @@
 @tailwind utilities;
 
 :root {
-  /* Hasta Rekha palette — Light Sand + Wine Red.
+  /* Hasta Rekha palette — Paper / Mocha / Champagne / Amber.
      Channels only (no #hex) so Tailwind opacity modifiers work. */
-  --sand: 245 235 208; /* #F5EBD0 page background */
-  --sand-deep: 235 221 184; /* #EBDDB8 alternate sections */
-  --card: 251 245 228; /* #FBF5E4 cards */
-  --line: 217 201 160; /* #D9C9A0 card borders */
-  --wine: 127 1 31; /* #7F011F primary */
-  --wine-dark: 94 1 23; /* #5E0117 hover/pressed */
-  --wine-glow: 154 10 43; /* #9A0A2B arch highlight */
-  --ink: 58 27 32; /* #3A1B20 body text */
-  --rose: 232 201 196; /* #E8C9C4 soft fills, selected states, badges */
-  --gold: 184 137 43; /* #B8892B decorative only */
+  --paper: 251 244 226; /* #FBF4E2 page background */
+  --champagne: 244 217 160; /* #F4D9A0 highlights, selected, badges */
+  --card: 255 251 240; /* #FFFBF0 cards */
+  --line: 230 211 166; /* #E6D3A6 card borders */
+  --mocha: 91 70 50; /* #5B4632 headings, primary, step numbers */
+  --mocha-deep: 59 44 31; /* #3B2C1F hero bg, footer, body text */
+  --amber: 200 121 44; /* #C8792C decorative only */
+  --amber-text: 154 85 22; /* #9A5516 small amber text/links */
+  --amber-light: 227 154 77; /* #E39A4D amber text on dark mocha */
   --font-cormorant: "Cormorant Garamond", serif;
   --font-inter: "Inter", sans-serif;
   --font-telugu: "Noto Serif Telugu", serif;
@@ -25,8 +24,8 @@ html {
 }
 
 body {
-  background-color: rgb(var(--sand));
-  color: rgb(var(--ink));
+  background-color: rgb(var(--paper));
+  color: rgb(var(--mocha-deep));
   font-family: var(--font-inter), sans-serif;
 }
 
@@ -120,6 +119,6 @@ body {
 }
 
 ::selection {
-  background: rgb(var(--wine));
-  color: rgb(var(--sand));
+  background: rgb(var(--mocha));
+  color: rgb(var(--champagne));
 }

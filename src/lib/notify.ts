@@ -10,15 +10,15 @@ import { buildOwnerWhatsAppLink } from "@/lib/whatsapp";
 
 const RESEND_ENDPOINT = "https://api.resend.com/emails";
 
-// Email palette mirrors the site theme (sand / wine / ink / gold).
+// Email palette mirrors the site theme (paper / mocha / amber).
 const C = {
-  ink: "#3A1B20",
-  muted: "#6B5560",
-  wine: "#7F011F",
-  wineDark: "#5E0117",
-  gold: "#B8892B",
-  card: "#FBF5E4",
-  line: "#D9C9A0",
+  ink: "#3B2C1F",
+  muted: "#5B4632",
+  primary: "#5B4632",
+  primaryDark: "#3B2C1F",
+  accent: "#C8792C",
+  card: "#FFFBF0",
+  line: "#E6D3A6",
 };
 
 function adminUrl(): string {
@@ -88,11 +88,11 @@ export async function sendOwnerEmail(booking: Booking): Promise<void> {
 
   const html = `
     <div style="font-family:Georgia,serif;max-width:560px;margin:0 auto;color:${C.ink};background:${C.card};border:1px solid ${C.line};border-radius:16px;padding:24px">
-      <h2 style="color:${C.wine};margin-top:0">New Hasta Rekha booking</h2>
-      <p style="font-size:20px;font-weight:bold;color:${C.wine}">${booking.publicId}</p>
+      <h2 style="color:${C.primary};margin-top:0">New Hasta Rekha booking</h2>
+      <p style="font-size:20px;font-weight:bold;color:${C.primary}">${booking.publicId}</p>
       ${bookingRows(booking)}
       <p style="margin-top:20px">
-        <a href="${adminUrl()}" style="background:${C.wine};color:${C.card};padding:10px 20px;border-radius:999px;text-decoration:none">Open admin dashboard</a>
+        <a href="${adminUrl()}" style="background:${C.primary};color:${C.card};padding:10px 20px;border-radius:999px;text-decoration:none">Open admin dashboard</a>
       </p>
     </div>`;
 
@@ -153,8 +153,8 @@ export async function sendCustomerEmail(booking: Booking): Promise<void> {
 
   const html = `
     <div style="font-family:Georgia,serif;max-width:560px;margin:0 auto;color:${C.ink};background:${C.card};border:1px solid ${C.line};border-radius:16px;padding:24px">
-      <h2 style="color:${C.wine};margin-top:0">Booking confirmed</h2>
-      <p style="font-size:20px;font-weight:bold;color:${C.wine}">${booking.publicId}</p>
+      <h2 style="color:${C.primary};margin-top:0">Booking confirmed</h2>
+      <p style="font-size:20px;font-weight:bold;color:${C.primary}">${booking.publicId}</p>
       <table style="border-collapse:collapse;font-size:14px">
         <tr><td style="padding:4px 12px 4px 0;color:${C.muted}">Date</td><td>${date}</td></tr>
         <tr><td style="padding:4px 12px 4px 0;color:${C.muted}">Time</td><td>${time}</td></tr>
@@ -162,7 +162,7 @@ export async function sendCustomerEmail(booking: Booking): Promise<void> {
       <p style="font-size:14px">The astrologer will call you at your slot time. Please keep your phone reachable.</p>
       ${
         waLink
-          ? `<p style="margin-top:16px"><a href="${waLink}" style="background:${C.wine};color:${C.card};padding:10px 20px;border-radius:999px;text-decoration:none">Send booking details on WhatsApp</a></p>`
+          ? `<p style="margin-top:16px"><a href="${waLink}" style="background:${C.primary};color:${C.card};padding:10px 20px;border-radius:999px;text-decoration:none">Send booking details on WhatsApp</a></p>`
           : ""
       }
     </div>`;

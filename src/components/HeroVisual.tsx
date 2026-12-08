@@ -1,42 +1,55 @@
 "use client";
 
 import Image from "next/image";
-import { motion, useReducedMotion } from "framer-motion";
 
 export default function HeroVisual() {
-  const reduce = useReducedMotion();
-
   return (
-    // Frame stays perfectly upright and static.
-    <div className="relative mx-auto aspect-[4/5] w-[min(100%,480px)]">
-      {/* Outer temple-window outline (outside the arch) */}
+    <div className="relative mx-auto aspect-[861/1024] w-[min(100%,480px)]">
+      {/* Soft warm ambient glow behind the portrait, directly on the page background */}
       <div
         aria-hidden
-        className="absolute -inset-3.5 rounded-t-full rounded-b-[38px] border border-gold/35"
+        className="pointer-events-none absolute -inset-6"
+        style={{
+          background:
+            "radial-gradient(ellipse 68% 62% at 50% 46%, rgba(200,121,44,0.16) 0%, transparent 72%)",
+        }}
       />
 
-      {/* Arch — palm image fills it, thin gold inner frame */}
-      <div className="absolute inset-0 overflow-hidden rounded-t-full rounded-b-[24px] border-2 border-gold bg-wine">
-        <motion.div
-          className="absolute inset-0"
-          animate={reduce ? undefined : { y: [0, -10, 0] }}
-          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-        >
-          <Image
-            src="/hero/palm-lines.png"
-            alt="Open palm with glowing golden palmistry lines"
-            width={1122}
-            height={1402}
-            priority
-            sizes="(max-width: 768px) 78vw, 480px"
-            className="h-full w-full object-cover"
-          />
-        </motion.div>
-
-        {/* Inner gold frame — same arch shape, inset 10px */}
+      {/* Portrait feathered seamlessly into the hero mocha-deep background with no outer frame */}
+      <div className="relative h-full w-full overflow-hidden">
+        <Image
+          src="/hero/astrologer.jpg"
+          alt="Vedic astrologer with Jyotisham texts, brass lamp, and zodiac wheel"
+          width={861}
+          height={1024}
+          priority
+          sizes="(max-width: 768px) 84vw, 480px"
+          className="h-full w-full object-cover object-top"
+        />
+        {/* Soft directional & radial fades into mocha-deep so there are no outer borders or seams */}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-2.5 rounded-t-full rounded-b-[14px] border border-gold/50"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(ellipse 68% 72% at 50% 48%, transparent 56%, rgb(var(--mocha-deep) / 0.6) 84%, rgb(var(--mocha-deep)) 100%)",
+          }}
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-mocha-deep via-mocha-deep/45 to-transparent"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-mocha-deep via-mocha-deep/55 to-transparent"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 left-0 w-14 bg-gradient-to-r from-mocha-deep via-mocha-deep/45 to-transparent"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 right-0 w-14 bg-gradient-to-l from-mocha-deep via-mocha-deep/45 to-transparent"
         />
       </div>
     </div>

@@ -51,23 +51,23 @@ export default function ConfirmationPage() {
     <main className="mx-auto flex max-w-xl flex-col items-center px-4 py-20 text-center">
       {loaded && booking && booking.status === "confirmed" ? (
         <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}>
-          <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full border-2 border-line bg-wine/10">
-            <svg viewBox="0 0 24 24" className="h-10 w-10 text-wine" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full border-2 border-line bg-mocha/10">
+            <svg viewBox="0 0 24 24" className="h-10 w-10 text-mocha" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M20 6 9 17l-5-5" />
             </svg>
           </div>
-          <h1 className="font-display text-4xl text-wine">{t.confirmation.title}</h1>
+          <h1 className="font-display text-4xl text-mocha">{t.confirmation.title}</h1>
 
           {/* Public booking ID — large, copyable */}
           <div className="mt-6">
-            <p className="text-xs uppercase tracking-[0.25em] text-ink/65">{t.confirmation.bookingId}</p>
+            <p className="text-xs uppercase tracking-[0.25em] text-mocha-deep/65">{t.confirmation.bookingId}</p>
             <div className="mt-2 flex items-center justify-center gap-3">
-              <span className="font-mono text-3xl font-bold tracking-wide text-wine md:text-4xl">
+              <span className="font-mono text-3xl font-bold tracking-wide text-mocha md:text-4xl">
                 {booking.publicId}
               </span>
               <button
                 onClick={copyId}
-                className="rounded-full border border-line/40 px-3 py-1 text-xs text-ink/70 transition-colors hover:border-wine/50 hover:text-wine"
+                className="rounded-full border border-line/40 px-3 py-1 text-xs text-mocha-deep/70 transition-colors hover:border-mocha/50 hover:text-mocha"
               >
                 {copied ? t.confirmation.copied : t.confirmation.copyId}
               </button>
@@ -76,19 +76,19 @@ export default function ConfirmationPage() {
 
           <div className="mt-8 rounded-2xl border border-line/20 bg-card/60 p-6 text-left">
             <div className="flex justify-between py-1.5 text-sm">
-              <span className="text-ink/60">{t.book.stepSlot}</span>
-              <span className="text-ink">
+              <span className="text-mocha-deep/60">{t.book.stepSlot}</span>
+              <span className="text-mocha-deep">
                 {formatSlotDate(booking.slotDate, lang)} · {formatTime(booking.slotTime)}
               </span>
             </div>
             <div className="mt-4 border-t border-line/15 pt-4">
-              <p className="text-sm text-ink/60">{t.confirmation.willCall}</p>
-              <p className="mt-1 font-display text-2xl text-ink">{booking.phone}</p>
+              <p className="text-sm text-mocha-deep/60">{t.confirmation.willCall}</p>
+              <p className="mt-1 font-display text-2xl text-mocha-deep">{booking.phone}</p>
             </div>
           </div>
 
-          <p className="mt-6 text-sm text-ink/60">{t.confirmation.note}</p>
-          {!paid && <p className="mt-2 text-xs text-ink/60">(Demo: payment was simulated.)</p>}
+          <p className="mt-6 text-sm text-mocha-deep/60">{t.confirmation.note}</p>
+          {!paid && <p className="mt-2 text-xs text-mocha-deep/60">(Demo: payment was simulated.)</p>}
 
           {/* WhatsApp — button only, never auto-redirect */}
           {waLink && (
@@ -97,31 +97,31 @@ export default function ConfirmationPage() {
                 href={waLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-wine px-6 py-3 font-semibold text-sand transition-colors hover:bg-wine-dark"
+                className="inline-flex items-center gap-2 rounded-full bg-mocha px-6 py-3 font-semibold text-champagne transition-colors hover:bg-mocha-deep"
               >
                 <WhatsAppIcon className="h-5 w-5" />
                 {t.confirmation.sendWhatsApp}
               </a>
-              <p className="mt-3 text-xs text-ink/65">{t.confirmation.whatsappHint}</p>
+              <p className="mt-3 text-xs text-mocha-deep/65">{t.confirmation.whatsappHint}</p>
             </div>
           )}
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-            <Link href="/my-bookings" className="rounded-full border border-line/40 px-6 py-3 text-ink/80">
+            <Link href="/my-bookings" className="rounded-full border border-line/40 px-6 py-3 text-mocha-deep/80">
               {t.confirmation.viewBookings}
             </Link>
-            <Link href="/book" className="rounded-full bg-wine px-6 py-3 font-semibold text-sand transition-colors hover:bg-wine-dark">
+            <Link href="/book" className="rounded-full bg-mocha px-6 py-3 font-semibold text-champagne transition-colors hover:bg-mocha-deep">
               {t.confirmation.bookAnother}
             </Link>
           </div>
         </motion.div>
       ) : loaded ? (
         <div>
-          <h1 className="font-display text-3xl text-ink">Booking not found</h1>
-          <p className="mt-3 text-ink/60">
+          <h1 className="font-display text-3xl text-mocha-deep">Booking not found</h1>
+          <p className="mt-3 text-mocha-deep/60">
             This booking may have expired or the payment was not completed.
           </p>
-          <Link href="/book" className="mt-6 inline-block rounded-full bg-wine px-6 py-3 font-semibold text-sand transition-colors hover:bg-wine-dark">
+          <Link href="/book" className="mt-6 inline-block rounded-full bg-mocha px-6 py-3 font-semibold text-champagne transition-colors hover:bg-mocha-deep">
             {t.confirmation.bookAnother}
           </Link>
         </div>
